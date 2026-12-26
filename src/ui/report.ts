@@ -157,7 +157,7 @@ function personal(link: Link, report: Report, t: Translator, point: (onlySite: b
     'div',
     { class: 'personal' },
     ...report.personal.map((kind) => el('p', {}, t.text(`scan.personal.${kind}`))),
-    el('label', { for: 'only-site' }, box, el('span', {}, t.rich('scan.personal.option', { site: siteOnly(link) }), el('span', { class: 'quiet' }, t.text(report.siteAloneMisleads ? 'scan.personal.useless' : 'scan.personal.why')))),
+    el('label', { for: 'only-site' }, box, el('span', {}, t.rich('scan.personal.option', { site: siteOnly(link) }), el('span', { class: 'quiet' }, t.text(report.siteAloneMisleads ? 'scan.personal.useless' : 'scan.personal.why', { site: link.shownSite ?? link.shownHost })))),
   );
 }
 

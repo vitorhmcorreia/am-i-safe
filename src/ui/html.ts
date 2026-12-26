@@ -9,9 +9,11 @@ export interface Incoming {
   html?: string;
   /** What the link looked like where it was found. */
   seen?: string;
+  /** The formatted version exists but was too long to hand over. */
+  cut?: boolean;
 }
 
-const MAX_HTML = 500_000;
+const MAX_HTML = 2_000_000;
 
 /**
  * Reads a message copied with its formatting. There, a link's visible text and its real destination are separate, and
@@ -19,19 +21,28 @@ const MAX_HTML = 500_000;
  *
  * DOMParser builds a dead document: no script runs and nothing is loaded.
  */
-export function read({ text, html, seen }: Incoming): ReadResult {
+export function read(incoming: Incoming): ReadResult {
+  const { html } = incoming;
+  const isCut = incoming.cut || (html !== undefined && html.length > MAX_HTML);
+  const result = readParts({ ...incoming, html: html?.slice(0, MAX_HTML) });
+  return isCut && result.kind === 'links' ? { ...result, cut: true } : result;
+}
+
+function readParts({ text, html, seen }: Incoming): ReadResult {
   const plain = () => {
     const found = readInput(text);
     if (seen && found.kind === 'links' && found.links.length === 1) found.links[0]!.text = seen;
     return found;
   };
-  if (!html || html.length > MAX_HTML || !/<a\s/i.test(html)) return plain();
+  if (!html || !/<a\s/i.test(html)) return plain();
 
   const page = new DOMParser().parseFromString(html, 'text/html');
   const found: Found[] = [];
   for (const anchor of Array.from(page.querySelectorAll<HTMLAnchorElement>('a[href]'))) {
-    const href = anchor.getAttribute('href')!.trim();
-    const link = /^https?:/i.test(stripHidden(href)) ? parseLink(stripHidden(href)) : null;
+    // As browsers do: line breaks and tabs inside an address are dropped, and `//site` takes the scheme of the page.
+    const href = anchor.getAttribute('href')!.replace(/[\t\n\r]/g, '').trim();
+    const address = stripHidden(href).replace(/^[/\\]{2}/, 'https://');
+    const link = /^https?:/i.test(address) ? parseLink(address) : null;
     if (!link) continue;
     const label = (anchor.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
     found.push({ href: link.href, text: label || undefined, hidden: countHidden(href) || undefined, explicit: true });

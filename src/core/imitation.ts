@@ -51,7 +51,8 @@ export function findImitation(link: Link): Imitation | null {
   for (const { key, brand, disguised } of NAMES) {
     if (label === key) continue;
     // An umlaut on a short name is another word (über); on a long one it is a disguise (amazön).
-    const altered = foreign || (seen !== label && key.length >= 5);
+    // Our own spellings without accents (financas) are not a disguise either.
+    const altered = foreign || (seen !== label && key.length >= 5 && key === keyOf(brand.main));
     if (altered ? seen === key || disguised.test(seen) : key.length > 3 && seen === label && disguised.test(label)) return { id: 'reads-like', brand: brand.main };
   }
 
@@ -68,13 +69,14 @@ export function findImitation(link: Link): Imitation | null {
   // Companies do run pages for their products on other sites, so this stays silent on open hosting and one-word services.
   if (inFront && !link.isOpenHosting) return { id: 'brand-in-front', brand: inFront.brand.main };
 
-  // 4. A typing mistake away.
-  const near = NAMES.find((name) => isNear(seen, name) || (seen.includes('-') && seen.split('-').some((part, _, all) => isNear(part, name) && all.some((other) => other !== part && BAIT.has(other)))));
-  if (near) return { id: 'one-letter-off', brand: near.brand.main };
-
-  // 5. The same name with another ending.
+  // 4. Exactly the name, or another name of the same owner, under a different ending.
   const same = NAMES.find((name) => name.key === label && !(name.brand.word && name.key.length < 5));
-  return same ? { id: 'brand-other-ending', brand: same.brand.main } : null;
+  if (same && same.key === keyOf(same.brand.main)) return { id: 'brand-other-ending', brand: same.brand.main };
+  if (same && same.key.length >= 5) return { id: 'brand-in-name', brand: same.brand.main };
+
+  // 5. A typing mistake away.
+  const near = NAMES.find((name) => isNear(seen, name) || (seen.includes('-') && seen.split('-').some((part, _, all) => isNear(part, name) && all.some((other) => other !== part && BAIT.has(other)))));
+  return near ? { id: 'one-letter-off', brand: near.brand.main } : null;
 }
 
 function mentions(text: string, { key, brand, disguised }: Name): boolean {

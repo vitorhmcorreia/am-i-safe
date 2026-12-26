@@ -6,6 +6,7 @@ import { join } from 'node:path';
 /**
  * esbuild rewrites new syntax for old Android web views, but it can't add missing functions. These are newer than
  * Chrome 69, the web view on Android 9, and once broke the app there. Files used only by the website are exempt.
+ * It knows only the functions listed here; the run on an Android 9 device is the real proof.
  */
 const TOO_NEW = /Object\.(?:hasOwn|fromEntries|groupBy)\(|\.(?:replaceChildren|matchAll|replaceAll|at|findLast|toSorted|toReversed)\(|structuredClone|Promise\.(?:allSettled|any)/;
 

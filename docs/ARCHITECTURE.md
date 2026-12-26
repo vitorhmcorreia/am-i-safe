@@ -31,7 +31,8 @@ flowchart LR
 
 1. **In.** `src/ui/html.ts` reads the formatted version of a paste when there is one, because only that holds the real destination behind a
    link's text. `readInput` (`src/core/read.ts`) reads plain text: it finds every link, ignores prices, dates and missing spaces, undoes `hxxp` and `[.]`,
-   and explains input that isn't a web link. With several links the person chooses from a list; none is picked for them.
+   and explains input that isn't a web link. With several links the person chooses from a list; none is picked for them. Nothing is left out in silence: a
+   doubtful link is listed and marked, and a message too long to read whole says so.
 2. **Parse.** The platform's own `URL` parser decides where the link goes. `tldts` finds the *site*: the part someone had to
    register, such as `evil.co.uk`. `src/core/hosting.ts` lists the services where anyone can have an address, such as `github.io`.
 3. **Observe.** `observe` returns facts as `{ id, level, params }`. `look` means "often used to mislead"; `note` means "helps in reading the
@@ -51,7 +52,7 @@ flowchart LR
 - Names that are everyday words (`word`: Apple, Booking, NOS) count only beside a word that scams add, such as *login* or *entrega*.
 - None of this makes an address trustworthy. `tests/real-and-fake.test.ts` holds both kinds of mistake: fakes that must be noticed, real sites that must be left alone.
   On 2026-12-26 the rules were also run over the 50,000 most popular domains of the [Tranco list](https://tranco-list.eu/list/ZZ79G/): about 0.2% got a "look closely"
-  about their name, nearly all because they do contain a well-known one.
+  about their name: most contain a well-known one, the rest are a letter away from one or use the word "gov".
 
 ## Passing a link between pages
 
@@ -80,7 +81,7 @@ The link is hostile input. What limits it:
 | Risk | Protection |
 |---|---|
 | Script hidden in a link | No `innerHTML` anywhere; content security policy allows only packed scripts |
-| The page leaking a link | The code makes no requests, and the tests fail if one leaves the page. `connect-src 'none'` and no referrer are a second layer, not a wall: a policy can't stop a page from navigating away |
+| The page leaking a link | The code makes no requests, and the tests fail if one leaves while a link is checked. `connect-src 'none'` and no referrer are a second layer, not a wall: a policy can't stop a page from navigating away |
 | The link staying in the browser history | See above; a test reads Chromium's own history file |
 | An address that makes the app hold back the scanners | Only a real private address does; `10.evil.com` is an ordinary name |
 | A clean answer about Google vouching for a form made on Google | For such links only scanners that take the whole link are offered |
@@ -89,9 +90,9 @@ The link is hostile input. What limits it:
 | Text direction or odd characters disguising a sentence | Values are isolated in `<bdi>`; invisible characters are removed, or shown as □ when they were encoded in the link |
 | A link choosing another scanner's address | Encoded into fixed templates, tested with hostile links |
 | Very long input freezing the page | Input is capped, and matching time is tested |
-| A compromised build dependency | Lockfile, install scripts off in CI, actions pinned by commit, read-only tokens |
+| A compromised build dependency | Lockfile, install scripts off in CI, actions pinned by commit, read-only tokens except for the job that publishes the website. esbuild's own install step is the one that runs |
 
-`web-ext`, used only to check the Firefox package, brings packages with known denial-of-service advisories. They only ever read our own files
+`web-ext`, used only to check the Firefox package, brings packages with known security advisories. They only ever read our own files
 and nothing from them ships. `npm audit --omit=dev` is clean.
 
 ## Tests

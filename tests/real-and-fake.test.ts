@@ -32,7 +32,14 @@ test('leaves real sites alone', () => {
 });
 
 test('"This is not X" is said only when the characters really were exchanged', () => {
-  for (const address of [...REAL, 'aple.com', 'apple-login.com', 'amzaon.com', 'amazon.top']) assert.notEqual(findImitation(parseLink(address)!)?.id, 'reads-like', address);
+  for (const address of [...REAL, 'aple.com', 'apple-login.com', 'amzaon.com', 'amazon.top', 'finan\u00e7as.gov.pt', 'finan\u00e7as.pt', 'seguran\u00e7a-social.pt']) assert.notEqual(findImitation(parseLink(address)!)?.id, 'reads-like', address);
+});
+
+test('the very same name is not called "almost the same spelling"', () => {
+  for (const address of ['mbway.top', 'viaverde.top', 'seg-social.com', 'millenniumbcp.top', 'segsocial.pt']) {
+    const found = findImitation(parseLink(address)!);
+    assert.ok(found && found.id !== 'one-letter-off', `${address}: ${found?.id}`);
+  }
 });
 
 test('only services open to everyone are called open', () => {

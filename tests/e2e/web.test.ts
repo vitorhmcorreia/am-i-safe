@@ -71,7 +71,7 @@ test('a personal link is reduced to its site until the person decides otherwise'
   assert.match((await main.getAttribute('href'))!, /token/);
 });
 
-test('a checked link never enters the browser history, and Back, Forward and reload work', async () => {
+test('a checked link stays out of the page address and title, and Back, Forward and reload work', async () => {
   const page = await open(FAKE);
   assert.equal(page.url(), url);
   assert.doesNotMatch(await page.title(), /mazon/, 'titles are kept in the history too');
@@ -111,6 +111,26 @@ test('a disguised link inside a pasted message is found, not its decoy', async (
   assert.match(await page.locator('.address').innerText(), /evil\.top/);
 });
 
+test('a formatted message is read the way a browser would read it, and never silently ignored', async () => {
+  const cases: [string, string][] = [
+    ['no scheme', '<a href="//evil.top/login">www.cgd.pt</a>'],
+    ['line break in the scheme', '<a href="ht\ntps://evil.top/login">www.cgd.pt</a>'],
+    ['same link twice', '<a href="https://evil.top/login">Banco</a> <a href="https://evil.top/login">www.cgd.pt</a>'],
+  ];
+  for (const [name, html] of cases) {
+    const page = await open();
+    await page.fill('#link', name === 'no scheme' ? 'https://' : '');
+    await page.locator('#link').press('End');
+    await paste(page, 'www.cgd.pt', html);
+    assert.match(await page.locator('.address').innerText(), /evil\.top/, name);
+    assert.ok((await facts(page)).includes('text-mismatch'), name);
+    await page.context().close();
+  }
+  const page = await open();
+  await paste(page, 'www.cgd.pt', `<a href="https://evil.top/login">www.cgd.pt</a>${' '.repeat(3_000_000)}`);
+  assert.equal(await page.locator('.cut').count(), 1, 'says that part was not read');
+});
+
 test('several links are listed for the person to choose from', async () => {
   const page = await open('A sua conta em www.cgd.pt foi suspensa. Pague 2.99 EUR em https://cgd-pt.evil.top/a');
   assert.match(await page.locator('h1:visible').innerText(), /2 links/);
@@ -133,9 +153,9 @@ test('a form on a well-known site is not vouched for by that site', async () => 
 
 test('hostile text is shown, never run', async () => {
   const page = await open();
+  page.on('dialog', () => assert.fail('a script ran'));
   await paste(page, 'x', `<img src=x onerror=alert(1)><a href='https://evil.com/"><img src=x onerror=alert(1)>?next=https://"><script>alert(1)</script>.com'>&lt;b&gt;x.com&lt;/b&gt;</a>`);
   assert.equal(await page.locator('.plate').count(), 1);
-  page.on('dialog', () => assert.fail('a script ran'));
   assert.equal(await page.locator('#checker img, #checker script, #checker b').count(), 0);
 });
 

@@ -63,11 +63,28 @@ test('says how many links were left out', () => {
 
 test('prices, dates, versions and missing spaces are not links', () => {
   const only = 'https://ctt-entrega.top/x';
-  for (const text of ['CTT: Pague a taxa de 2.99 EUR em', 'Ate 26.12.2026 pague 1.250 EUR em', 'Versao 1.2.3 em', 'A encomenda foi retida.Se nao pagar:', 'Obrigado.De nada']) {
+  for (const text of ['CTT: Pague a taxa de 2.99 EUR em', 'Ate 26.12.2026 pague 1.250 EUR em', 'Versao 1.2.3 em']) {
     assert.deepEqual(links(`${text} ${only}`).map((item) => item.href), [only], text);
   }
-  for (const text of ['2.99', '26.12.2026', 'pague 24.99 hoje', 'obrigado.De nada', 'evil,com']) assert.equal(readInput(text).kind, 'not-a-link', text);
+  for (const text of ['2.99', '26.12.2026', 'pague 24.99 hoje', 'evil,com']) assert.equal(readInput(text).kind, 'not-a-link', text);
   assert.equal(link('open 93.184.216.34/a now').host, '93.184.216.34');
+});
+
+test('no link is dropped in silence, however it is written', () => {
+  const bank = 'https://www.cgd.pt/';
+  for (const [text, href] of [['Cgd-Reativar.Top/x', 'https://cgd-reativar.top/x'], ['Seguro-Conta.Info/login', 'https://seguro-conta.info/login'], ['Evilbank.Top', 'https://evilbank.top/']]) {
+    const found = links(`A sua conta em www.cgd.pt foi suspensa. Reative em ${text}`);
+    assert.deepEqual(found.map((item) => item.href).sort(), [bank, href!].sort(), text);
+    assert.ok(!found.some((item) => item.doubtful), text);
+  }
+  const found = links('A encomenda foi retida.Se nao pagar: https://ctt-entrega.top/x');
+  assert.deepEqual(found.map((item) => [item.href, Boolean(item.doubtful)]), [['https://ctt-entrega.top/x', false], ['https://retida.se/', true]], 'a missing space is listed last, and marked');
+});
+
+test('says when a text was too long to read whole', () => {
+  const result = readInput(`https://a.com ${'palavra '.repeat(40_000)} https://evil.top`);
+  assert.ok(result.kind === 'links' && result.cut);
+  assert.equal(readInput(`${'palavra '.repeat(40_000)} https://evil.top`).kind, 'too-long');
 });
 
 test('sees through chat formatting', () => {

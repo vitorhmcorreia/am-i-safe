@@ -12,7 +12,7 @@ export const OPEN_HOSTING = new Set(
   blogspot.com wordpress.com weebly.com weeblysite.com wixsite.com wixstudio.com wixstudio.io webflow.io framer.app framer.website carrd.co
   square.site godaddysites.com mystrikingly.com jimdosite.com jimdofree.com webnode.page webnode.pt webnode.com yolasite.com tumblr.com
   notion.site gitbook.io blogs.sapo.pt altervista.org 000webhostapp.com infinityfreeapp.com byethost.com
-  typeform.com jotform.com formstack.com hsforms.com myshopify.com bigcartel.com itch.io neocities.org substack.com
+  typeform.com jotform.com formstack.com hsforms.com sharepoint.com myshopify.com bigcartel.com itch.io neocities.org substack.com
   duckdns.org ddns.net hopto.org zapto.org sytes.net lovable.app bolt.host`
     .split(/\s+/),
 );

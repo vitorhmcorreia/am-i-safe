@@ -75,7 +75,7 @@ after(() => {
   if (profile) rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 });
 
-test('Firefox: installs, adds both menu items and shows the report', { skip: version ? false : 'Firefox is not installed' }, async () => {
+test('Firefox: installs with its menu permission and shows the report', { skip: version ? false : 'Firefox is not installed' }, async () => {
   await command('Marionette:SetContext', { value: 'chrome' });
   const found = await run<{ host: string; menus: string[] }>(`
     const policy = WebExtensionPolicy.getByID('am-i-safe@vitorhmcorreia.github.io');

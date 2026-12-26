@@ -28,6 +28,16 @@ test('never passes on a login, and can leave out everything but the site', () =>
   }
 });
 
+test('a login inside an inner link is not passed on either', () => {
+  for (const input of ['https://a.com/go?u=https://me:secret@b.com/x', 'https://a.com/go?u=https%3A%2F%2Fme%3Asecret%40b.com%2Fx']) {
+    const sent = decodeURIComponent(scannerAddress(byId('google'), parseLink(input)!));
+    assert.doesNotMatch(sent, /secret/);
+    assert.match(decodeURIComponent(sent), /https:\/\/b\.com\/x/);
+  }
+  const mail = 'https://a.com/?u=https://b.com/&e=x@y.com';
+  assert.equal(new URL(scannerAddress(byId('google'), parseLink(mail)!)).searchParams.get('url'), mail);
+});
+
 test('a hostile link cannot change which scanner opens', () => {
   for (const input of ['https://evil.com/../../x', 'https://evil.com/%2e%2e/?a=b&url=https://x.com#frag', 'https://evil.com/"><script>']) {
     const link = parseLink(input)!;

@@ -93,13 +93,29 @@ const start = (args: string) => {
   shell(`am start -W ${args}`);
 };
 const inFront = () => shell('dumpsys activity activities').match(/(?:ResumedActivity|mFocusedActivity)[^\n]*? ([\w.]+)\//)?.[1] ?? '';
-async function waitForBrowser(): Promise<string> {
+/** With two browsers and no default, the app asks once which one to use. Answers with the first. */
+function answerWhichBrowser(): void {
+  const screen = shell('uiautomator dump /data/local/tmp/amisafe.xml >/dev/null 2>&1; cat /data/local/tmp/amisafe.xml; rm -f /data/local/tmp/amisafe.xml');
+  const item = /resource-id="android:id\/text1"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(screen);
+  if (!item) return;
+  const [left, top, right, bottom] = item.slice(1).map(Number) as [number, number, number, number];
+  shell(`input tap ${(left + right) / 2} ${(top + bottom) / 2}`);
+}
+/** Waits until another app is in front, and says which. */
+async function waitToLeave(): Promise<string> {
   for (let attempt = 0; attempt < 20; attempt++) {
     const name = inFront();
     if (name && name !== PACKAGE) return name;
     await sleep(300);
+    if (attempt % 5 === 4) answerWhichBrowser();
   }
   return inFront();
+}
+async function assertBrowserOpens(): Promise<void> {
+  const browsers = shell(`cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/`);
+  const front = await waitToLeave();
+  assert.notEqual(front, PACKAGE);
+  assert.ok(browsers.includes(`${front}/`), `${front} is not a browser`);
 }
 
 before(() => assert.match(shell(`pm path ${PACKAGE}`), /package:/, 'install the debug build first'));
@@ -145,14 +161,14 @@ test('Back goes through the page first, then leaves the app', async () => {
   await view.until(`!document.querySelector('.plate')`);
   assert.equal(inFront(), PACKAGE);
   shell('input keyevent KEYCODE_BACK');
-  assert.notEqual(await waitForBrowser(), PACKAGE);
+  assert.notEqual(await waitToLeave(), PACKAGE);
 });
 
 test('a scanner opens in the real browser, and the report is still there afterwards', async () => {
   start(`-a android.intent.action.VIEW -d 'https://example.com/' -n ${ACTIVITY}.OpenLink`);
   const view = await page('.plate');
   await view.click('[data-scanner=google]');
-  assert.notEqual(await waitForBrowser(), PACKAGE);
+  await assertBrowserOpens();
   await sleep(1500);
   shell('input keyevent KEYCODE_BACK');
   await view.until(`document.querySelector('.plate')`);
@@ -163,5 +179,5 @@ test('"Open in browser" opens the link itself and closes the check', async () =>
   start(`-a android.intent.action.VIEW -d 'https://example.com/' -n ${ACTIVITY}.OpenLink`);
   const view = await page('.plate');
   await view.click('[data-open]');
-  assert.notEqual(await waitForBrowser(), PACKAGE);
+  await assertBrowserOpens();
 });

@@ -70,12 +70,16 @@ class MainActivity : Activity() {
     /** Everything after `#` stays inside the page, exactly as on the website. */
     private fun show(text: String?, html: String? = null) {
         val offer = if (browsers.canBecomeDefault() && !browsers.isDefault()) "1" else "0"
-        val link = if (text.isNullOrBlank()) "" else "#link=" + Uri.encode(text.take(MAX_TEXT)) + formatting(html)
+        val link = if (text.isNullOrBlank()) "" else "#link=" + Uri.encode(text.take(MAX_TEXT)) + formatting(html) + if (text.length > MAX_TEXT) "&cut=1" else ""
         page?.loadUrl("$PAGE?offer=$offer$link")
     }
 
     /** A copied or shared message keeps the real destination of its links only in its formatted version. */
-    private fun formatting(html: String?): String = if (html == null || html.length > MAX_HTML) "" else "&html=" + Uri.encode(html)
+    private fun formatting(html: String?): String = when {
+        html == null -> ""
+        html.length > MAX_HTML -> "&cut=1"
+        else -> "&html=" + Uri.encode(html)
+    }
 
     private fun Intent.htmlText(): String? = if (action == Intent.ACTION_SEND) getStringExtra(Intent.EXTRA_HTML_TEXT) else null
 
@@ -204,7 +208,7 @@ class MainActivity : Activity() {
         const val PAGE_HOST = "am-i-safe.invalid"
         const val PAGE = "https://$PAGE_HOST/index.html"
         const val ACTIONS = "amisafe"
-        const val MAX_TEXT = 20_000
+        const val MAX_TEXT = 100_000
         const val MAX_HTML = 200_000
         val TYPES = mapOf("html" to "text/html", "js" to "text/javascript", "css" to "text/css", "woff2" to "font/woff2")
     }

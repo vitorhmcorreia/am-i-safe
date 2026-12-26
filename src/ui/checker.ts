@@ -22,6 +22,8 @@ export interface CheckerOptions {
 interface Step {
   links: Found[];
   leftOut: number;
+  /** Part of the message was too long to read. */
+  cut?: boolean;
   /** Which link the report is about; null while the person is choosing. */
   at: number | null;
 }
@@ -86,7 +88,7 @@ export class Checker {
       remember(null);
       return this.#explain(incoming.text, result);
     }
-    const step: Step = { links: result.links, leftOut: result.leftOut, at: result.links.length > 1 ? null : 0 };
+    const step: Step = { links: result.links, leftOut: result.leftOut, cut: result.cut, at: result.links.length > 1 ? null : 0 };
     remember(step);
     this.#show(step);
   }
@@ -110,6 +112,7 @@ export class Checker {
         })
       : renderChoice(step.links, step.leftOut, t, (at) => this.#go({ ...step, at }));
     refill(this.#output, view);
+    if (step.cut) this.#output.prepend(el('p', { class: 'cut' }, t.text('choice.cut')));
     document.body.classList.add('has-report');
     scrollTo(0, 0);
     view.focus({ preventScroll: true });
@@ -139,12 +142,14 @@ export class Checker {
   }
 
   #onPaste(event: ClipboardEvent): void {
-    const whole = this.#input.selectionStart === 0 && this.#input.selectionEnd === this.#input.value.length;
-    if (!whole) return;
-    event.preventDefault();
     const incoming = { text: event.clipboardData?.getData('text/plain') ?? '', html: event.clipboardData?.getData('text/html') || undefined };
+    const whole = this.#input.selectionStart === 0 && this.#input.selectionEnd === this.#input.value.length;
+    // A formatted link is always read as such; in a text box its real destination would be lost.
+    const formatted = Boolean(incoming.html && /<a\s/i.test(incoming.html));
+    if (!whole && !formatted) return;
+    event.preventDefault();
     if (read(incoming).kind === 'links') this.check(incoming);
-    else this.#input.value = incoming.text;
+    else this.#input.setRangeText(incoming.text, this.#input.selectionStart, this.#input.selectionEnd, 'end');
   }
 
   #pasteButton(): HTMLElement | null {
@@ -172,7 +177,7 @@ export class Checker {
     const params = new URLSearchParams(location.hash.slice(1));
     const text = params.get('link');
     if (text === null) return false;
-    this.open({ text, html: params.get('html') ?? undefined });
+    this.open({ text, html: params.get('html') ?? undefined, cut: params.get('cut') === '1' });
     return true;
   }
 }

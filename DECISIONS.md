@@ -18,7 +18,7 @@ VirusTotal is the large button; three more are visible and three are behind "Mor
 **Why:** browsers block several tabs opened by one press, and several reports at once overwhelm. Ordinary links always work.
 **Considered:** opening a set together. Could return as an option.
 
-## D4. No server, and no way for the pages to call one (2026-12-26)
+## D4. No server, and pages that make no requests (2026-12-26)
 **Why:** with no server there is nobody to send a link to. `connect-src 'none'` blocks background requests as a second layer (it can't block navigation; corrected 2026-12-26). It also makes hosting free and leaves nothing to attack or maintain.
 **Cost:** short links can't be expanded, since that needs a request. The app says so, and points to scanners that follow them.
 
@@ -67,7 +67,7 @@ Chosen by the owner. **Considered:** GPL-3.0, to discourage closed copies filled
 
 ## D15. The signing key stays on the owner's machine (2026-12-26)
 Releases of the app are signed locally, and CI builds an unsigned one.
-**Why:** a key in a CI service is one more place to steal it from, and it can never be replaced.
+**Why:** a key in a CI service is one more place to steal it from, and if it is lost nobody who has the app can be updated.
 **Cost:** releases need that machine, or a backup of the key.
 
 ## D16. The device tests speak the browser's debugging protocol directly (2026-12-26)
@@ -82,14 +82,16 @@ When a message holds several links, all are listed with where each goes and what
 **Why:** an outside review of the first draft showed that scams mix the bank's real address with the fake one, and the first draft reported on whichever came first, or on the
 visible text of a disguised link. That gave a clean report about the wrong link, which is worse than no report.
 **Considered:** picking the most suspicious one. It would be a guess presented as an answer.
+**Extended the same day:** nothing is dropped in silence. Words that may only be a missing space ("retida.Se") are listed last and marked, because a rule that hid them also hid `Cgd-Reativar.Top`.
 
 ## D19. Links stay out of page addresses and titles (2026-12-26)
 **Why:** the first draft used `#link=…` and removed it at once, believing that was enough. The browser's history file kept it, including password-reset codes.
 **Consequences:** the extension hands links over in a message; the website can't be opened with a link already filled in. Tab titles don't name the site.
 **Considered:** the history permission to delete the entry (far too much access for this).
 
-## D20. A site-only answer is not offered where it would mislead (2026-12-26)
+## D20. A site-only answer is not the default where it would mislead (2026-12-26)
 Refines D9. For forms and files on well-known sites, redirects and short links, the site-only choice starts unticked with a warning, and scanners that know only site names are left out.
+For redirects this applies only when the outer site is a well-known one: on an unknown site, that site itself must still be judged, or adding a parameter would be enough to remove four scanners.
 **Why:** "docs.google.com is clean" says nothing about a form somebody made there, but reads like an all-clear.
 **Cost:** a personal code in such a link is sent unless the person decides otherwise, after being told.
 

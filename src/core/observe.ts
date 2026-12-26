@@ -2,6 +2,7 @@ import { describeLetter, readsAs, type Letter } from './letters.ts';
 import { countDisguised, printable } from './hidden.ts';
 import { ANYONE_CAN_PUBLISH, SHORTENERS } from './hosting.ts';
 import { findImitation, isAccented, type ImitationId } from './imitation.ts';
+import { OFFICIAL } from './brands.ts';
 import { parseLink, safeDecode, toShown, type Link } from './link.ts';
 import { findPersonal, type Personal } from './personal.ts';
 
@@ -61,7 +62,7 @@ export function observe(link: Link, context: Context = {}): Report {
     isPrivate ? { id: 'local-address', level: 'note', params: { real: link.host } } : link.isIp ? { id: 'ip-address', level: 'look', params: { real: link.host } } : null,
     disguisedText(link),
     context.hidden ? { id: 'hidden-characters', level: 'look', params: { count: String(context.hidden) } } : null,
-    innerLink(link),
+    ...innerLinks(link),
     shortLink(link),
     download(link),
     published(link),
@@ -71,7 +72,8 @@ export function observe(link: Link, context: Context = {}): Report {
   const present = withoutRepetition(items.filter((item) => item !== null));
   const observations = [...present.filter((item) => item.level === 'look'), ...present.filter((item) => item.level === 'note')];
   const has = (...ids: ObservationId[]) => observations.some((item) => ids.includes(item.id));
-  const siteAloneMisleads = has('inner-link', 'short-link', 'anyone-can-publish');
+  // A redirect on an unknown site leaves that site worth checking; one on google.com would only get Google's good name.
+  const siteAloneMisleads = has('short-link', 'anyone-can-publish') || (has('inner-link') && link.site !== null && OFFICIAL.has(link.site));
   return { observations, personal: findPersonal(link, has('anyone-can-publish')), siteAloneMisleads, isPrivate, letters };
 }
 
@@ -86,14 +88,17 @@ function withoutRepetition(items: Observation[]): Observation[] {
 
 /** The visible text of a link names one site while the link itself opens another. */
 function textMismatch(link: Link, text?: string): Observation | null {
-  const seen = text?.trim();
-  if (!seen || /\s/.test(seen) || !seen.includes('.') || seen.includes('@')) return null;
-  const shown = parseLink(seen);
-  if (!shown?.shownSite || !shown.hasKnownEnding || shown.host === link.host || shown.site === link.site) return null;
-  // README.md, setup.py and ASP.NET end like addresses, but nobody reads them as one.
-  const saysAddress = /^https?:|^www\.|\//i.test(seen);
-  if (!saysAddress && (/\.(?:md|py|sh|rs|pl|ps|so|zip|mov|cc|ml|app|page)$/i.test(seen) || /^(?:asp|ado|vb|ml)\.net$/i.test(seen))) return null;
-  return { id: 'text-mismatch', level: 'look', params: { shown: shown.shownSite, real: name(link) } };
+  for (const word of (text ?? '').slice(0, 300).split(/\s+/)) {
+    const seen = word.replace(/^[("'“‘«<]+|[)"'”’»>.,;:!?]+$/g, '');
+    if (!seen.includes('.') || seen.includes('@')) continue;
+    // README.md, setup.py and ASP.NET end like addresses, but nobody reads them as one.
+    const saysAddress = /^https?:|^www\.|\//i.test(seen);
+    if (!saysAddress && (/\.(?:md|py|sh|rs|pl|ps|so|zip|mov|cc|ml|app|page)$/i.test(seen) || /^(?:asp|ado|vb|ml)\.net$/i.test(seen))) continue;
+    const shown = parseLink(seen);
+    if (!shown?.shownSite || !shown.hasKnownEnding || shown.host === link.host || shown.site === link.site) continue;
+    return { id: 'text-mismatch', level: 'look', params: { shown: shown.shownSite, real: name(link) } };
+  }
+  return null;
 }
 
 function beforeAt(link: Link): Observation | null {
@@ -171,19 +176,20 @@ function disguisedText(link: Link): Observation | null {
 }
 
 /** Finds another web address carried inside the link, which is how most redirects and mail filters work. */
-function innerLink(link: Link): Observation | null {
+function innerLinks(link: Link): Observation[] {
   const url = new URL(link.href);
   const values = [...url.searchParams.values(), ...new URLSearchParams(url.hash.replace(/^#\??/, '')).values()];
   const embedded = /(?:\/|__)(https?:\/\/?[^/].*?)(?:__;|$)/i.exec(safeDecode(url.pathname))?.[1]?.replace(/^(https?:\/)(?!\/)/i, '$1/');
   if (embedded) values.push(embedded);
+  const found = new Map<string, Observation>();
   for (const value of values) {
     const text = /^https?%3a/i.test(value) ? safeDecode(value) : value;
     if (!/^(?:https?:)?\/\/[^/]/i.test(text)) continue;
     const inner = parseLink(text.startsWith('//') ? `https:${text}` : text);
     if (!inner || inner.host === link.host || (inner.site && inner.site === link.site)) continue;
-    return { id: 'inner-link', level: 'look', params: { inner: name(inner), real: name(link) }, inner: inner.href };
+    if (!found.has(inner.host)) found.set(inner.host, { id: 'inner-link', level: 'look', params: { inner: name(inner), real: name(link) }, inner: inner.href });
   }
-  return null;
+  return [...found.values()];
 }
 
 function shortLink(link: Link): Observation | null {

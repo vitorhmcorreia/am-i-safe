@@ -22,6 +22,7 @@ export function renderChoice(links: Found[], leftOut: number, t: Translator, cho
       el('li', {}, el('button', { type: 'button', class: `choice-link${first ? ' choice-look' : ''}`, onclick: () => choose(index) },
         el('bdi', { class: 'choice-site' }, link.shownHost),
         found.text && found.text !== link.shownHost && !found.text.startsWith('http') && el('span', { class: 'quiet' }, t.rich('choice.seen', { text: short(found.text) })),
+        found.doubtful && el('span', { class: 'quiet' }, t.text('choice.doubtful')),
         el('span', { class: 'choice-fact' }, first ? icon('look') : null, el('span', {}, summary(first, t))),
       )),
     )),

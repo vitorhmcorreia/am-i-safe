@@ -12,7 +12,7 @@ The website is published on every push to `main` whose tests pass. The rest is r
 ## Signing the Android app
 
 The build reads `~/.config/am-i-safe/signing.properties` (or the file named in `AMISAFE_SIGNING`): `storeFile`, `storePassword`,
-`keyAlias`, `keyPassword`. **The key can't be replaced.** Without it, people who have the app can never be given an update. Keep a copy of
+`keyAlias`, `keyPassword`. **A lost key can't be replaced.** Without it, people who have the app can never be given an update. Keep a copy of
 that folder somewhere safe and never in this repository.
 
 ## Stores

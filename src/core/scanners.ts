@@ -11,7 +11,7 @@ export interface Scanner {
 const enc = encodeURIComponent;
 
 /**
- * Every address format here was opened in a real browser with a known, an unseen and a lookalike link.
+ * Every address format here was opened in a real browser with an ordinary and a lookalike link; three also with one they had never seen.
  * See docs/SCANNERS.md for results, and for the services that were tried and left out.
  * The first entry is the main button; the first four are always visible.
  */
@@ -48,14 +48,17 @@ export const SCANNERS: Scanner[] = [
   },
 ];
 
+/** `https://name:password@` in the middle of a link, also when encoded; stops where that address's name would end. */
+const INNER_LOGIN = /(https?(?::|%3A)(?:\/|%2F){2})(?:(?!%2F|%3F|%23|%26)[^/?#&@\s])*(?:@|%40)/gi;
+
 export function scannerAddress(scanner: Scanner, link: Link, onlySite = false): string {
   return scanner.address({ href: onlySite ? siteOnly(link) : withoutLogin(link), host: link.host });
 }
 
-/** A name and password written into a link are never passed on. */
+/** A name and password written into a link, or into one inside it, are never passed on. */
 function withoutLogin(link: Link): string {
   const url = new URL(link.href);
   url.username = '';
   url.password = '';
-  return url.href;
+  return url.href.replace(INNER_LOGIN, '$1');
 }

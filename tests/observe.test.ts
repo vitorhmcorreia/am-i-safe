@@ -86,6 +86,7 @@ test('finds a link inside a link', () => {
 test('compares the visible text with the real destination', () => {
   assert.deepEqual(ids('https://evil.com/a', 'www.mybank.com'), ['text-mismatch']);
   assert.deepEqual(ids('https://evil.com/a', 'https://mybank.com/login'), ['text-mismatch']);
+  assert.deepEqual(ids('https://evil.com/a', 'Aceda a www.cgd.pt'), ['text-mismatch']);
   for (const text of ['Click here', 'evil.com', 'www.evil.com/a', 'login.evil.com', 'invoice.pdf', 'Node.js', 'README.md', 'setup.py', 'install.sh', 'ASP.NET', '']) assert.deepEqual(ids('https://evil.com/a', text), [], text);
 });
 
@@ -115,6 +116,13 @@ test('a public name that looks like a private address is still a public name', (
 test('sending only the site is no answer for forms, redirects and short links', () => {
   for (const input of ['https://docs.google.com/forms/d/e/1/viewform', 'https://www.google.com/url?q=https://evil.com/', 'https://bit.ly/3x', 'https://linktr.ee/x']) assert.equal(observe(link(input)).siteAloneMisleads, true, input);
   assert.equal(observe(link('https://example.com/a')).siteAloneMisleads, false);
+});
+
+test('every link inside a link is named, and the outer site still counts', () => {
+  const inner = (input: string) => observe(link(input)).observations.filter((item) => item.id === 'inner-link').map((item) => item.inner);
+  assert.deepEqual(inner('https://www.google.com/url?x=https://www.cgd.pt&q=https://evil.top/'), ['https://www.cgd.pt/', 'https://evil.top/']);
+  // Only a well-known outer site makes a site-only answer misleading; evil.top must still be judged.
+  assert.equal(observe(link('https://evil.top/login?u=https://www.cgd.pt/')).siteAloneMisleads, false);
 });
 
 test('a disguised file name is shown for what it is', () => {

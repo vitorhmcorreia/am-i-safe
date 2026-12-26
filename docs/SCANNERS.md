@@ -19,7 +19,10 @@ read. All were opened in a real browser on 2026-12-26 with an ordinary link (`ex
 That table is why the app describes the address itself instead of relying on scanners alone.
 
 VirusTotal is the main button because it combines the most sources, and because its search address makes it *analyse* a link
-it has never seen. The link must be encoded twice in that address: VirusTotal's own page decodes it once before searching.
+it has never seen. The link must be encoded twice in that address: VirusTotal's own page decodes it once before searching. An address made up for the test, which
+nobody had checked before, was opened on VirusTotal, Google and Norton too.
+
+**Short links** (`aka.ms/windows`, 2026-12-26): VirusTotal follows them and names the "Final URL" under *Details*. Norton rates only the short link itself.
 
 ## Left out
 

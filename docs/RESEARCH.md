@@ -21,7 +21,7 @@ link, which finds nothing for a link nobody has checked yet; ours makes VirusTot
 visitor. *Done differently:* it handles short links and doesn't mention lookalike addresses.
 
 Vendors' own checkers (ESET, NordVPN, Bitdefender, F-Secure) were looked at too. Each gives one company's verdict, and
-none accepted a link through its address when tested, so they couldn't be used as scanners here.
+none could be shown to accept a link through its address (some ignored it, some blocked the test), so they aren't used as scanners here.
 
 **The gap.** Nothing found explains a lookalike address in words a non-technical person understands *and* hands over to
 independent scanners. Testing showed why both halves are needed: see [SCANNERS.md](SCANNERS.md).

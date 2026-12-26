@@ -9,6 +9,7 @@ Ideas, roughly in order of value. Nothing here is promised.
 
 ## Reading links better
 - Compare a link's visible text with its destination in Chrome too, using `activeTab` with the `scripting` permission at the moment of the right-click.
+- Recognise redirects whose destination has no `https://`: `google.com/amp/s/…`, `google.com/url?q=site.com`, `translate.goog`. Today they are described as ordinary Google links.
 - Recognise more wrappers: Proofpoint v1/v2, Mimecast, Barracuda, base64-encoded destinations.
 - Read a link from a QR code, from a picture or the phone's camera. Fake parking and parcel codes are common.
 - Mention well-known names found in the path (`evil.com/amazon.com/login`).
