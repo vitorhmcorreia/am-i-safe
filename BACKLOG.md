@@ -39,6 +39,7 @@ Ideas, roughly in order of value. Nothing here is promised.
 - A message sent straight to the app, not through the share menu, while Android's "default browser" screen is open on top of it: that screen comes forward and the message is lost.
   Closing it shows the earlier report again (see D24). A browser that stays on top of our screen instead of opening on its own would do the same; only Chrome was tried, and it opens on its own.
 - Device test for the question "Which browser do you use?" closing when a new message arrives. It needs two browsers; tried by hand on Android 15 (2026-12-26).
+- While Android's setup assistant is active after a start (D25), the app may think that it is no longer the default browser: the page would offer "Set it up", and an open report could be replaced by the start page once the assistant leaves. From reading the code, not tried.
 - "Open with": let a link go to its own app (maps, video) as well as to the browser.
 - Test on an emulator in CI.
 - Ignore touches while another app draws over this one. Android 12 and later already do; on older versions it would also block people who use a screen dimmer.
@@ -46,4 +47,5 @@ Ideas, roughly in order of value. Nothing here is promised.
 
 ## Engineering
 - Smaller scripts: most of the weight is the public suffix list, which could be shared by the extension's pages.
+- The speed test in `tests/link.test.ts` fails now and then when the machine is busy (twice on 2026-12-26), and a failure stops the website from being published. On a quiet machine the slowest input takes about 300 of its 1,000 ms. Measure growth with length instead of time.
 - Property-based tests comparing our reading of random links with the browser's.

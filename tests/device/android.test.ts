@@ -117,7 +117,7 @@ async function waitToLeave(): Promise<string> {
   }
   return inFront();
 }
-const browsers = () => [...shell('cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/').matchAll(/^\s*([\w.]+)\//gm)].map((match) => match[1]!).filter((name) => !name.includes('amisafe') && !name.includes('setupwizard'));
+const browsers = () => [...shell('cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/').matchAll(/^\s*([\w.]+)\//gm)].map((match) => match[1]!).filter((name) => !name.includes('amisafe') && !/setupwizard/i.test(name));
 /** Our own apps open web links too, and so does Android's setup assistant after a start of the phone. They don't count. Android's log shows only the site of the address that was opened. */
 async function assertBrowserOpens(site: string): Promise<void> {
   const names = browsers();
@@ -181,8 +181,8 @@ test('a second message without text leaves no old report behind', async () => {
 test('a second message is shown after Android closed the app in the background, and stays', async () => {
   const closeInBackground = async () => {
     shell('input keyevent KEYCODE_HOME');
-    // Killed before Android has kept its state, the app would simply start afresh.
-    const isStopped = () => new RegExp(`Hist .*${PACKAGE}/[\\s\\S]*?\\bstate=STOPPED`).test(shell('dumpsys activity activities'));
+    // Killed before Android has kept its state, the app would simply start afresh. Only this app's own entry counts, not the next one's.
+    const isStopped = () => new RegExp(`Hist .*${PACKAGE}/(?:(?!Hist )[\\s\\S])*?\\bstate=STOPPED`).test(shell('dumpsys activity activities'));
     for (let attempt = 0; attempt < 30 && !isStopped(); attempt++) await sleep(200);
     assert.ok(isStopped());
     shell(`run-as ${PACKAGE} kill -9 $(pidof ${PACKAGE})`);

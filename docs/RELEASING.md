@@ -6,6 +6,8 @@ The website is published on every push to `main` whose tests pass. The rest is r
 2. `npm ci && npm test && npm run build && npm run test:e2e && npm run lint:firefox`
 3. `npm run check:scanners`, and look at the pictures.
 4. `cd android && ./gradlew lintRelease assembleRelease assembleDebug`, install `app-debug.apk` on a phone or emulator, then `npm run test:device`.
+   Include an Android 9 emulator straight after a cold start (`-no-snapshot`), while `setupwizard` still answers web links: only then do the tests notice a link lost to the setup assistant (D25).
+   `adb shell cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/` shows whether it does.
 5. `npm run package` puts everything in `dist/packages/`, with checksums. It refuses an app or extension of another version, a missing
    app, and an app whose pages differ from `dist/android`.
    Install that APK over the previous version on a phone and open a link with it.
