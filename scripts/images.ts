@@ -21,7 +21,8 @@ const android = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 await mkdir(join(root, 'src/icons'), { recursive: true });
 await Promise.all([
   // iOS rounds the corners itself and paints anything transparent black, so its icon is a full square.
-  icon(180, 'src/web/apple-touch-icon.png', svg.replace(' rx="28"', '')),
+  // An iPhone went on showing the old picture under the same file name (2026-12-26): when it changes, raise the number here, in build.ts and in both pages.
+  icon(180, 'src/web/apple-touch-icon-2.png', svg.replace(' rx="28"', '')),
   ...[16, 32, 48, 128].map((size) => icon(size, `src/icons/icon-${size}.png`)),
   ...Object.entries(android).map(([density, size]) => icon(size, `android/app/src/main/res/mipmap-${density}/ic_launcher.png`)),
 ]);

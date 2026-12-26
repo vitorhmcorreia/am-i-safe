@@ -1,5 +1,9 @@
 # Changelog
 
+## Not in a release yet
+
+- Website: the icon for an iPhone's home screen has a new file name, because an iPhone went on showing the old one after it was removed and added again.
+
 ## 0.1.3 (2026-12-26)
 
 - A short text full of the frame sign that makes `1️⃣` froze the page, and so did a very long row of hyphens or invisible characters inside an address, and a large formatted message with thousands of odd links.

@@ -36,7 +36,7 @@ async function web(): Promise<void> {
   await bundle([from('web/main.ts'), from('web/install.ts'), from('web/site.css'), from('ui/styles.css')], to('web'), MODERN);
   // Entry points come from two folders, so esbuild mirrors them; the page expects one flat folder.
   await flatten('web', ['web/main.js', 'web/install.js', 'web/site.css', 'ui/styles.css']);
-  for (const file of ['index.html', 'install.html', 'icon.svg', 'apple-touch-icon.png', 'social.png']) await cp(from('web', file), to('web', file));
+  for (const file of ['index.html', 'install.html', 'icon.svg', 'apple-touch-icon-2.png', 'social.png']) await cp(from('web', file), to('web', file));
 }
 
 async function flatten(target: string, files: string[]): Promise<void> {
