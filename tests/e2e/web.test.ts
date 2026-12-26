@@ -208,6 +208,34 @@ test('the icon for the iPhone home screen has no transparent parts, which iOS wo
   assert.deepEqual(icon, { size: [180, 180], solid: true });
 });
 
+test('the icon for the iPhone home screen stays readable when iOS replaces its background with black', async () => {
+  const page = await open();
+  const { ground, drawn } = await page.evaluate(async () => {
+    const image = new Image();
+    image.src = document.querySelector<HTMLLinkElement>('link[rel=apple-touch-icon]')!.href;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    const counts = new Map<string, number>();
+    for (let index = 0; index < data.length; index += 4) {
+      const colour = data.slice(index, index + 3).join();
+      counts.set(colour, (counts.get(colour) ?? 0) + 1);
+    }
+    const ground = data.slice(0, 3).join();
+    // Colours on less than 2% of the picture are the blended edges of the shapes.
+    return { ground, drawn: [...counts].filter(([colour, count]) => colour !== ground && count > (data.length / 4) * 0.02).map(([colour]) => colour) };
+  });
+  const light = (colour: string): number => {
+    const [red, green, blue] = colour.split(',').map((part) => Number(part) / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+  };
+  const contrast = (one: string, other: string): number => (Math.max(light(one), light(other)) + 0.05) / (Math.min(light(one), light(other)) + 0.05);
+  assert.equal(drawn.length, 2, `the letter and the bar, found ${drawn.join(' and ')}`);
+  for (const colour of drawn) for (const behind of [ground, '0,0,0']) assert.ok(contrast(colour, behind) >= 4.5, `${colour} on ${behind}: ${contrast(colour, behind).toFixed(1)}`);
+});
+
 test('several links are listed for the person to choose from', async () => {
   const page = await open('A sua conta em www.cgd.pt foi suspensa. Pague 2.99 EUR em https://cgd-pt.evil.top/a');
   assert.match(await page.locator('h1:visible').innerText(), /2 links/);

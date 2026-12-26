@@ -9,6 +9,9 @@ import { serve } from '../tests/e2e/helpers.ts';
 
 const root = join(import.meta.dirname, '..');
 const svg = await readFile(join(root, 'src/web/icon.svg'), 'utf8');
+// With icons set to Dark, iOS replaces a flat background with black and keeps the rest, so the yellow icon became a navy letter on black (D23).
+const NAVY: Record<string, string> = { '#ffe14d': '#17233b', '#17233b': '#ffe14d', '#1f4fd8': '#8fb1ff' };
+const iphone = svg.replace(' rx="28"', '').replace(/#[0-9a-f]{6}/g, (colour) => NAVY[colour] ?? colour);
 const browser = await chromium.launch();
 
 async function icon(size: number, file: string, drawing = svg): Promise<void> {
@@ -21,8 +24,7 @@ const android = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 await mkdir(join(root, 'src/icons'), { recursive: true });
 await Promise.all([
   // iOS rounds the corners itself and paints anything transparent black, so its icon is a full square.
-  // An iPhone went on showing the old picture under the same file name (2026-12-26): when it changes, raise the number here, in build.ts and in both pages.
-  icon(180, 'src/web/apple-touch-icon-2.png', svg.replace(' rx="28"', '')),
+  icon(180, 'src/web/apple-touch-icon-navy.png', iphone),
   ...[16, 32, 48, 128].map((size) => icon(size, `src/icons/icon-${size}.png`)),
   ...Object.entries(android).map(([density, size]) => icon(size, `android/app/src/main/res/mipmap-${density}/ic_launcher.png`)),
 ]);

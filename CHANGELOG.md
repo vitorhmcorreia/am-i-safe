@@ -2,7 +2,8 @@
 
 ## Not in a release yet
 
-- Website: the icon for an iPhone's home screen has a new file name, because an iPhone went on showing the old one after it was removed and added again.
+- Website: the icon for an iPhone's home screen has a new file name, ~~because an iPhone went on showing the old one after it was removed and added again~~. *Corrected 2026-12-26: it was the new icon. With icons set to Dark, iOS replaces the yellow background with black, which leaves a navy letter on black.*
+- Website: the icon for an iPhone's home screen is now a yellow letter on navy, which stays readable when the iPhone's icons are set to Dark. Remove the old icon and add it again to get it.
 
 ## 0.1.3 (2026-12-26)
 
@@ -19,7 +20,7 @@
 - Something that starts like a link and can't be read is mentioned, also when it hides behind a button in a formatted message.
 - "It may be two sentences without a space" now also covers `suspensa.Com isto`, and is said in the report too, not only in the list. Account names (`@shop.pt`) get a mark of their own.
 - "The text says one site, the link opens another" no longer appears for an address shortened with "…".
-- Website: the icon for an iPhone's home screen is a full square, without see-through corners. Remove the old icon and add it again to get it.
+- Website: the icon for an iPhone's home screen is a full square, without see-through corners. Remove the old icon and add it again to get it. *Added 2026-12-26: this does not help when the iPhone's icons are set to Dark, see above.*
 - A scanner could receive a different address from the one in the link, when an @ stood later in a link inside the link (new in 0.1.1).
 - A message too long to read whole no longer says "there is no web link in that text" when none was found in the part that was read.
 - `finanças.top`, `millénium.top`, `bpi.top` and `bcp.top` are pointed out again (lost in 0.1.1). A link written out in full is no longer called doubtful.

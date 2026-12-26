@@ -109,3 +109,12 @@ When the ending of a full link doesn't exist, the shorter name before it is list
 **Cost:** more is listed than a chat app would make clickable: file names that are also valid addresses (`setup.sh`), account names. An extra entry costs a glance; a missing one can cost the account.
 An arrow or emoji right after a link in a sentence is taken as decoration, so a page whose address really ends in one is checked without it; pasted alone, the arrow or emoji is kept.
 **Considered:** copying the rules of one chat app (they differ, and people also type what they see); a longer list of symbols to strip; a ready-made link finder (none tried; it would leave things out without saying so).
+
+## D23. The iPhone icon has colours of its own: yellow on navy (2026-12-26)
+Everywhere else the icon stays navy on yellow.
+**Why:** with home screen icons set to Dark, iOS replaces a flat background with black and leaves the rest. The navy letter was then almost invisible (seen on an iPhone).
+A yellow letter is readable on navy and on black, so it doesn't matter whether iOS replaces the navy too.
+**Considered:** a second icon for dark mode. A [test on an iPad](https://github.com/MacheteBang/pollyanna/issues/118) found that `media` on `apple-touch-icon` is ignored, and no other way is documented for a website.
+Navy everywhere, for one look: it would change the extension and the Android app, which don't have the problem.
+A background with a pattern, which iOS may leave alone: that rests on a guess about how iOS picks the background.
+**Cost:** the iPhone icon doesn't match the others. An icon already on a home screen changes only when it is removed and added again.
