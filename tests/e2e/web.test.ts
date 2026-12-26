@@ -280,10 +280,10 @@ test('problems are explained where the person is looking', async () => {
 
 test('Portuguese follows the browser and can be switched', async () => {
   const page = await open('', { locale: 'pt-PT' });
-  assert.match(await page.locator('h1').innerText(), /Veja para onde/);
+  assert.match(await page.locator('h1').innerText(), /Veja o endereço verdadeiro/);
   await page.getByRole('button', { name: 'English' }).click();
   await page.waitForLoadState();
-  assert.match(await page.locator('h1').innerText(), /See where/);
+  assert.match(await page.locator('h1').innerText(), /See a link’s real address/);
 });
 
 test('fits narrow screens and large text', async () => {

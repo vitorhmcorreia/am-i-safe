@@ -2,7 +2,7 @@
 
 # Am I Safe?
 
-**See where a link really goes before you open it. Then ask reputable scanners about it. You decide.**
+**See a link's real address before you open it. Then ask reputable scanners about it. You decide.**
 
 **[Open the website](https://vitorhmcorreia.github.io/am-i-safe/)** · [Get the browser extension or the Android app](https://vitorhmcorreia.github.io/am-i-safe/install.html)
 

@@ -2,7 +2,7 @@
   "name": "am-i-safe",
   "version": "0.1.5",
   "private": true,
-  "description": "See where a link really goes, then ask reputable scanners about it. You decide.",
+  "description": "See a link's real address, then ask reputable scanners about it. You decide.",
   "license": "MIT",
   "type": "module",
   "engines": {

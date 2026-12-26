@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The tagline and the store text say "see a link's real address" instead of "see where a link really goes": a shortened link's destination can't be shown.
+
 ## 0.1.5 (2026-12-26)
 
 - Android: after a start of the phone, the first link opened from the app could disappear without a word, because Android's setup assistant was taken for the browser. Seen on an Android 9 emulator, not on a real phone.

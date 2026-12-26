@@ -21,6 +21,7 @@ VirusTotal is the large button; three more are visible and three are behind "Mor
 ## D4. No server, and pages that make no requests (2026-12-26)
 **Why:** with no server there is nobody to send a link to. `connect-src 'none'` blocks background requests as a second layer (it can't block navigation; corrected 2026-12-26). It also makes hosting free and leaves nothing to attack or maintain.
 **Cost:** short links can't be expanded, since that needs a request. The app says so, and points to VirusTotal, which follows them.
+For the same reason the tagline promises "a link's real address", no longer "where a link really goes" (changed 2026-12-26).
 
 ## D5. One core and one interface for three products (2026-12-26)
 TypeScript, bundled with esbuild. No framework.

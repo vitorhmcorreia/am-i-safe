@@ -48,7 +48,7 @@ const FAKE = 'https://\u0430mazon.com/gift-card';
     const mark = document.createElement('mark');
     mark.textContent = '\u0430';
     address.append(mark, 'mazon.com');
-    add('font-size:42px;line-height:1.3').textContent = 'This is not amazon.com. See where a link really goes before you open it.';
+    add('font-size:42px;line-height:1.3').textContent = 'This is not amazon.com. See a link’s real address before you open it.';
   }, svg);
   await page.screenshot({ path: join(root, 'src/web/social.png') });
   await page.close();

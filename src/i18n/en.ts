@@ -1,7 +1,7 @@
 /** English is the reference: every other language must have exactly these keys and the same {placeholders}. */
 export const en = {
   'app.name': 'Am I Safe?',
-  'app.tagline': 'See where a link really goes before you open it.',
+  'app.tagline': 'See a link’s real address before you open it.',
 
   'input.label': 'Paste a link, or the whole message it came in',
   'input.placeholder': 'https://…',
@@ -170,7 +170,7 @@ export const en = {
   'web.language': 'Language',
 
   'ext.name': 'Am I Safe? Link checker',
-  'ext.description': 'Right-click a link to see where it really goes, then ask VirusTotal and other scanners about it. You decide.',
+  'ext.description': 'Right-click a link to see its real address, then ask VirusTotal and other scanners about it. You decide.',
   'ext.menu.link': 'Check this link',
   'ext.menu.selection': 'Check the selected link',
   'ext.popup.page': 'Check the page I’m on',

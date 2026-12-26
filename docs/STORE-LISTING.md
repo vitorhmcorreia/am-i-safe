@@ -7,7 +7,7 @@ Ready to paste into the Chrome, Firefox and Edge stores. Screenshots (1280 × 80
 
 ## English
 
-**Summary:** Right-click a link to see where it really goes, then ask VirusTotal and other scanners about it. You decide.
+**Summary:** Right-click a link to see its real address, then ask VirusTotal and other scanners about it. You decide.
 
 > Some links lie. аmazon.com can be spelled with a Cyrillic letter. amazon.com.evil.ru belongs to evil.ru. The text can say one site while the link opens another.
 >
@@ -25,7 +25,7 @@ Ready to paste into the Chrome, Firefox and Edge stores. Screenshots (1280 × 80
 
 ## Português
 
-**Resumo:** Clique num link com o botão direito, veja para onde vai e consulte o VirusTotal e outros serviços. A decisão é sua.
+**Resumo:** Clique num link com o botão direito, veja o endereço verdadeiro e consulte o VirusTotal e outros serviços. A decisão é sua.
 
 > Há links que mentem. аmazon.com pode estar escrito com uma letra cirílica. amazon.com.evil.ru pertence a evil.ru. O texto pode indicar um site e o link abrir outro.
 >

@@ -3,7 +3,7 @@ import type { Messages } from './en.ts';
 /** Português europeu. */
 export const pt: Messages = {
   'app.name': 'Am I Safe?',
-  'app.tagline': 'Veja para onde vai um link antes de o abrir.',
+  'app.tagline': 'Veja o endereço verdadeiro de um link antes de o abrir.',
 
   'input.label': 'Cole um link, ou a mensagem inteira em que o recebeu',
   'input.placeholder': 'https://…',
@@ -172,7 +172,7 @@ export const pt: Messages = {
   'web.language': 'Idioma',
 
   'ext.name': 'Am I Safe? Verificador de links',
-  'ext.description': 'Clique num link com o botão direito, veja para onde vai e consulte o VirusTotal e outros serviços. A decisão é sua.',
+  'ext.description': 'Clique num link com o botão direito, veja o endereço verdadeiro e consulte o VirusTotal e outros serviços. A decisão é sua.',
   'ext.menu.link': 'Verificar este link',
   'ext.menu.selection': 'Verificar o link selecionado',
   'ext.popup.page': 'Verificar a página onde estou',
