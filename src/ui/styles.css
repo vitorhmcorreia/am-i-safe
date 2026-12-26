@@ -141,8 +141,9 @@ details[open] summary::after { transform: rotate(225deg); margin-top: 0.3em; }
 
 .scan .button-main { width: 100%; }
 .scan .button { flex-direction: column; min-height: 4rem; }
-.scan .scanner { align-items: flex-start; justify-content: flex-start; padding: 0.8rem 0.9rem; text-align: left; }
+.scan .scanner { align-items: flex-start; justify-content: flex-start; padding: 0.8rem; text-align: left; }
 .scanner-name { font-size: 1rem; line-height: 1.35; }
+.scanner .scanner-name { font-size: 0.9375rem; }
 .button-main .scanner-name { font-size: 1.125rem; }
 .scanner-name .icon { width: 1em; height: 1em; margin-left: 0.4em; vertical-align: -0.1em; }
 .scanner-about { font-size: 0.875rem; font-weight: 400; line-height: 1.35; }

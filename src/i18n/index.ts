@@ -9,7 +9,7 @@ export const MESSAGES: Record<Language, Messages> = { en, pt };
 export function pickLanguage(preferred: readonly string[]): Language {
   for (const tag of preferred) {
     const base = tag.toLowerCase().split('-')[0]!;
-    if (Object.hasOwn(MESSAGES, base)) return base as Language;
+    if (base in LANGUAGES && LANGUAGES.propertyIsEnumerable(base)) return base as Language;
   }
   return 'en';
 }
@@ -23,7 +23,7 @@ export function pieces(template: string, params: Record<string, string> = {}): P
     .filter(Boolean)
     .map((part) => {
       const name = /^\{(\w+)\}$/.exec(part)?.[1];
-      return name && Object.hasOwn(params, name) ? { name, value: params[name]! } : part;
+      return name && params.propertyIsEnumerable(name) ? { name, value: params[name]! } : part;
     });
 }
 

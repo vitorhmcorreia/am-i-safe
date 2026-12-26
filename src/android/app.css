@@ -1,7 +1,5 @@
 main.column { padding-top: 1.25rem; padding-bottom: 2.5rem; }
-.too-old { visibility: hidden; animation: appear 0s 2s forwards; }
 .too-old p + p { margin-top: 1rem; }
-@keyframes appear { to { visibility: visible; } }
 .always { margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
 .always p { margin: 0.4rem 0 1rem; }
 .share { margin-top: 1.5rem; }

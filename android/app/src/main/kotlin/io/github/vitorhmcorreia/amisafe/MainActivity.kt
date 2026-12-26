@@ -1,7 +1,7 @@
 package io.github.vitorhmcorreia.amisafe
 
+import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
@@ -57,7 +57,7 @@ class MainActivity : Activity() {
     private fun setUp(view: WebView) {
         view.setBackgroundColor(getColorCompat(R.color.paper))
         view.isVerticalScrollBarEnabled = false
-        @Suppress("SetJavaScriptEnabled") // Only our own packed script can load; see shouldInterceptRequest.
+        @SuppressLint("SetJavaScriptEnabled") // Only our own packed script can load; see shouldInterceptRequest.
         view.settings.javaScriptEnabled = true
         view.settings.allowFileAccess = false
         view.settings.allowContentAccess = false
@@ -74,6 +74,7 @@ class MainActivity : Activity() {
         page?.loadUrl("$PAGE?offer=$offer$link")
     }
 
+    @SuppressLint("InlinedApi") // A plain text constant; Android 5 simply never sends it.
     private fun linkFrom(intent: Intent?): String? = when (intent?.action) {
         Intent.ACTION_VIEW -> intent.dataString
         Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
@@ -109,6 +110,7 @@ class MainActivity : Activity() {
 
     // region Back: first through the page's own steps, then out of the app
 
+    @SuppressLint("GestureBackNavigation") // Newer versions use updateBack() below.
     @Deprecated("Used by Android 12 and older")
     override fun onBackPressed() {
         val view = page

@@ -1,5 +1,5 @@
 /**
- * Drives the debug build on a connected phone or emulator:  npm run test:device [-- serial]
+ * Drives the debug build on a connected phone or emulator:  npm run test:device   (DEVICE=<serial> picks one of several)
  *
  * Needs the debug build installed, because only that one lets a computer look inside its web view.
  * Nothing on the device is changed; pages opened in the browser use example.com.
@@ -7,7 +7,6 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { chromium, type Browser, type Page } from 'playwright';
 
 const PACKAGE = 'io.github.vitorhmcorreia.amisafe.debug';
 const ACTIVITY = `${PACKAGE}/io.github.vitorhmcorreia.amisafe`;
@@ -19,21 +18,69 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const PORT = 9300 + Math.floor(Math.random() * 500);
 const FAKE = 'https://xn--mazon-3ve.com/gift';
 
-let browser: Browser | undefined;
+/** Speaks the debugging protocol directly: Playwright refuses web views older than itself, and those matter most here. */
+class View {
+  readonly #socket: WebSocket;
+  #last = 0;
+  private constructor(socket: WebSocket) {
+    this.#socket = socket;
+  }
+  static async connect(address: string): Promise<View> {
+    const socket = new WebSocket(address);
+    await new Promise((resolve, reject) => {
+      socket.onopen = resolve;
+      socket.onerror = reject;
+    });
+    return new View(socket);
+  }
+  run<T>(expression: string): Promise<T> {
+    const id = ++this.#last;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`No answer to ${expression}`)), 5000);
+      const listen = (event: MessageEvent) => {
+        const message = JSON.parse(String(event.data));
+        if (message.id !== id) return;
+        clearTimeout(timer);
+        this.#socket.removeEventListener('message', listen);
+        if (message.result?.exceptionDetails) reject(new Error(message.result.exceptionDetails.exception?.description ?? expression));
+        else resolve(message.result?.result?.value as T);
+      };
+      this.#socket.addEventListener('message', listen);
+      this.#socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, returnByValue: true, userGesture: true } }));
+    });
+  }
+  text(selector: string): Promise<string> {
+    return this.run(`document.querySelector(${JSON.stringify(selector)}).innerText`);
+  }
+  click(selector: string): Promise<void> {
+    return this.run(`void document.querySelector(${JSON.stringify(selector)}).click()`);
+  }
+  async until(condition: string): Promise<void> {
+    for (let attempt = 0; attempt < 30; attempt++) {
+      if (await this.run<boolean>(`Boolean(${condition})`)) return;
+      await sleep(150);
+    }
+    throw new Error(`Never happened: ${condition}`);
+  }
+  close(): void {
+    this.#socket.close();
+  }
+}
 
-/** Connects to the app's web view and returns the page currently on screen. */
-async function page(ready: string): Promise<Page> {
-  await browser?.close().catch(() => {});
-  for (let attempt = 0; attempt < 20; attempt++) {
-    await sleep(400);
+let view: View | undefined;
+
+/** Connects to the app's web view once it shows the given element. */
+async function page(ready: string): Promise<View> {
+  view?.close();
+  for (let attempt = 0; attempt < 40; attempt++) {
+    await sleep(300);
     try {
       const pid = shell(`pidof ${PACKAGE}`).split(' ')[0];
       adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${pid}`);
-      browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 5000 });
-      for (const candidate of browser.contexts().flatMap((context) => context.pages())) {
-        if (await candidate.locator(ready).first().isVisible({ timeout: 500 }).catch(() => false)) return candidate;
-      }
-      await browser.close();
+      const targets = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()) as { webSocketDebuggerUrl: string }[];
+      view = await View.connect(targets[0]!.webSocketDebuggerUrl);
+      if (await view.run<boolean>(`Boolean(document.querySelector(${JSON.stringify(ready)}))`)) return view;
+      view.close();
     } catch {
       // The app or its web view is still starting.
     }
@@ -57,7 +104,7 @@ async function waitForBrowser(): Promise<string> {
 
 before(() => assert.match(shell(`pm path ${PACKAGE}`), /package:/, 'install the debug build first'));
 after(async () => {
-  await browser?.close().catch(() => {});
+  view?.close();
   shell(`am force-stop ${PACKAGE}`);
   adb('forward', '--remove', `tcp:${PORT}`);
 });
@@ -70,24 +117,24 @@ test('asks for no permissions', () => {
 test('a shared message is searched for its link', async () => {
   start(`-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Your parcel is waiting https://example.com/pay?id=3 thanks' -n ${ACTIVITY}.MainActivity`);
   const view = await page('.plate');
-  assert.match(await view.locator('.address').innerText(), /^example\.com$/);
+  assert.match(await view.text('.address'), /^example\.com$/);
 });
 
 test('an opened lookalike link is exposed', async () => {
   start(`-a android.intent.action.VIEW -d '${FAKE}' -n ${ACTIVITY}.OpenLink`);
   const view = await page('.plate');
-  assert.match(await view.locator('.plate').innerText(), /amazon\.com[\s\S]*xn--mazon-3ve\.com/);
-  assert.equal(await view.locator('.plate mark').innerText(), '\u0430');
+  assert.match(await view.text('.plate'), /amazon\.com[\s\S]*xn--mazon-3ve\.com/);
+  assert.equal(await view.text('.plate mark'), '\u0430');
 });
 
 test('Back goes through the page first, then leaves the app', async () => {
   start(`-n ${ACTIVITY}.MainActivity`);
   const view = await page('#link');
-  await view.fill('#link', 'example.com');
+  await view.run(`document.querySelector('#link').value = 'example.com'`);
   await view.click('button[type=submit]');
-  await view.waitForSelector('.plate');
+  await view.until(`document.querySelector('.plate')`);
   shell('input keyevent KEYCODE_BACK');
-  await view.waitForSelector('.plate', { state: 'detached' });
+  await view.until(`!document.querySelector('.plate')`);
   assert.equal(inFront(), PACKAGE);
   shell('input keyevent KEYCODE_BACK');
   assert.notEqual(await waitForBrowser(), PACKAGE);
@@ -96,16 +143,17 @@ test('Back goes through the page first, then leaves the app', async () => {
 test('a scanner opens in the real browser, and the report is still there afterwards', async () => {
   start(`-a android.intent.action.VIEW -d 'https://example.com/' -n ${ACTIVITY}.OpenLink`);
   const view = await page('.plate');
-  await view.evaluate(() => document.querySelector<HTMLElement>('[data-scanner=google]')!.click());
+  await view.click('[data-scanner=google]');
   assert.notEqual(await waitForBrowser(), PACKAGE);
   await sleep(1500);
   shell('input keyevent KEYCODE_BACK');
-  assert.equal(await view.locator('.plate').count(), 1);
+  await view.until(`document.querySelector('.plate')`);
+  assert.equal(inFront(), PACKAGE);
 });
 
 test('"Open in browser" opens the link itself and closes the check', async () => {
   start(`-a android.intent.action.VIEW -d 'https://example.com/' -n ${ACTIVITY}.OpenLink`);
   const view = await page('.plate');
-  await view.evaluate(() => document.querySelector<HTMLElement>('[data-open]')!.click());
+  await view.click('[data-open]');
   assert.notEqual(await waitForBrowser(), PACKAGE);
 });

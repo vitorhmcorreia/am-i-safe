@@ -1,6 +1,6 @@
 import { readInput } from '../core/link.ts';
 import { pickLanguage, type Language } from '../i18n/index.ts';
-import { el, Translator } from './dom.ts';
+import { el, refill, Translator } from './dom.ts';
 import { errorText, renderReport } from './report.ts';
 
 export interface CheckerOptions {
@@ -49,7 +49,7 @@ export class Checker {
     );
     this.#output = el('div', { class: 'output' });
     const again = el('button', { type: 'button', class: 'again', onclick: () => this.#restart() }, t.text('action.new'));
-    root.replaceChildren(this.#form, again, this.#output);
+    refill(root, this.#form, again, this.#output);
 
     this.#form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -75,7 +75,7 @@ export class Checker {
   #show({ text, linkText }: Step): boolean {
     this.#input.value = text;
     const result = readInput(text);
-    this.#output.replaceChildren();
+    refill(this.#output);
     document.body.classList.toggle('has-report', result.kind === 'link');
     this.#error.textContent = result.kind === 'link' ? '' : errorText(result, this.t);
     if (result.kind !== 'link') {
@@ -101,7 +101,7 @@ export class Checker {
     this.#input.value = '';
     this.#error.textContent = '';
     this.#input.removeAttribute('aria-invalid');
-    this.#output.replaceChildren();
+    refill(this.#output);
     document.body.classList.remove('has-report');
     scrollTo(0, 0);
   }

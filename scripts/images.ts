@@ -1,0 +1,71 @@
+/**
+ * Redraws the images that are kept in the repository: icons, the link preview and the screenshots.
+ * Run it after changing the icon or the look:  npm run build && npm run images
+ */
+import { chromium } from 'playwright';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { serve } from '../tests/e2e/helpers.ts';
+
+const root = join(import.meta.dirname, '..');
+const svg = await readFile(join(root, 'src/web/icon.svg'), 'utf8');
+const browser = await chromium.launch();
+
+async function icon(size: number, file: string): Promise<void> {
+  const page = await browser.newPage({ viewport: { width: size, height: size } });
+  await page.setContent(`<style>body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`);
+  await page.screenshot({ path: join(root, file), omitBackground: true });
+  await page.close();
+}
+const android = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+await mkdir(join(root, 'src/icons'), { recursive: true });
+await Promise.all([
+  ...[16, 32, 48, 128, 192].map((size) => icon(size, `src/icons/icon-${size}.png`)),
+  ...Object.entries(android).map(([density, size]) => icon(size, `android/app/src/main/res/mipmap-${density}/ic_launcher.png`)),
+]);
+
+const { url, server } = await serve('web');
+const FAKE = 'https://\u0430mazon.com/gift-card';
+
+{
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.goto(url);
+  await page.evaluate((markup) => {
+    document.body.replaceChildren();
+    const style = document.body.style;
+    style.cssText = 'display:grid;grid-template-columns:1fr;align-content:center;gap:44px;height:630px;padding:0 90px';
+    const add = (css: string) => Object.assign(document.body.appendChild(document.createElement('div')), { style: css });
+    const brand = add('display:flex;align-items:center;gap:20px;font-size:38px;font-weight:750');
+    const logo = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement;
+    logo.setAttribute('width', '64');
+    brand.append(logo, 'Am I Safe?');
+    const address = add('font-size:120px;font-weight:750;line-height:1.1;letter-spacing:-.02em');
+    const mark = document.createElement('mark');
+    mark.textContent = '\u0430';
+    address.append(mark, 'mazon.com');
+    add('font-size:42px;line-height:1.3').textContent = 'This is not amazon.com. See where a link really goes before you open it.';
+  }, svg);
+  await page.screenshot({ path: join(root, 'src/web/social.png') });
+  await page.close();
+}
+
+async function screenshot(file: string, width: number, height: number, hash = '', phone = false): Promise<void> {
+  const context = await browser.newContext({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'reduce', hasTouch: phone, isMobile: phone, deviceScaleFactor: phone ? 2 : 1 });
+  const page = await context.newPage();
+  await page.goto(url + hash);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(root, 'docs/images', file) });
+  await context.close();
+}
+const check = (link: string) => `#link=${encodeURIComponent(link)}`;
+// 1280 × 800 is what both extension stores ask for.
+await Promise.all([
+  screenshot('home.png', 1280, 800),
+  screenshot('report-lookalike.png', 1280, 800, check(FAKE)),
+  screenshot('report-borrowed-name.png', 1280, 800, check('https://amazon.com.account-verify.example/login')),
+  screenshot('phone-report.png', 390, 780, check(FAKE), true),
+  screenshot('phone-message.png', 390, 780, check('CTT: your parcel is waiting. Pay at https://ctt-entrega.example/pay?id=3'), true),
+]);
+await browser.close();
+server.close();
+console.log('Images redrawn');

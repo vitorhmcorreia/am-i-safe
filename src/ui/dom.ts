@@ -14,6 +14,12 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, attributes: Re
   return node;
 }
 
+/** Same as replaceChildren(), which old Android web views don't have. */
+export function refill(node: Element, ...children: Node[]): void {
+  node.textContent = '';
+  node.append(...children);
+}
+
 const SVG = 'http://www.w3.org/2000/svg';
 const ICONS = {
   look: 'M12 3 2.5 20h19L12 3Zm0 6.5v5m0 2.6v.1',

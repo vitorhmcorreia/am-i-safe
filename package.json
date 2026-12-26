@@ -17,6 +17,8 @@
     "test:device": "node --test tests/device/android.test.ts",
     "lint:firefox": "web-ext lint --source-dir dist/extension-firefox",
     "lookalikes": "node scripts/generate-lookalikes.ts",
+    "images": "node scripts/images.ts",
+    "check:scanners": "node scripts/check-scanners.ts",
     "package": "node scripts/package.ts"
   },
   "dependencies": {

@@ -40,7 +40,8 @@ test('the popup checks pasted text and explains mistakes', async () => {
   assert.match(await page.locator('#error').innerText(), /no web link/);
   await page.fill('#link', 'paypa1.com');
   const opened = context.waitForEvent('page');
-  await page.keyboard.press('Enter');
+  // The popup closes itself as soon as the report opens, sometimes before the key press is acknowledged.
+  await page.keyboard.press('Enter').catch((error: Error) => assert.match(error.message, /closed/));
   const report = await opened;
   await report.waitForSelector('.plate');
   assert.match(await report.locator('.plate').innerText(), /not paypal\.com/);

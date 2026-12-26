@@ -6,7 +6,6 @@
  *   android/            the page bundled inside the Android app (also copied into the app's assets)
  */
 import { build, type BuildOptions } from 'esbuild';
-import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
@@ -26,10 +25,6 @@ async function bundle(entries: string[], outdir: string, target: string[]): Prom
   await build(options);
 }
 
-function png(size: number, out: string, source = from('web', 'icon.svg')): void {
-  execFileSync('rsvg-convert', ['-w', String(size), '-h', String(size), source, '-o', out]);
-}
-
 async function shared(target: string): Promise<void> {
   await mkdir(to(target, 'fonts'), { recursive: true });
   await cp(join(root, 'node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2'), to(target, 'fonts/atkinson-latin.woff2'));
@@ -41,8 +36,8 @@ async function web(): Promise<void> {
   await bundle([from('web/main.ts'), from('web/site.css'), from('ui/styles.css')], to('web'), MODERN);
   // Entry points come from two folders, so esbuild mirrors them; the page expects one flat folder.
   await flatten('web', ['web/main.js', 'web/site.css', 'ui/styles.css']);
-  for (const file of ['index.html', 'icon.svg', 'social.png']) await cp(from('web', file), to('web', file)).catch((error) => { if (file !== 'social.png') throw error; });
-  png(192, to('web/icon-192.png'));
+  for (const file of ['index.html', 'icon.svg', 'social.png']) await cp(from('web', file), to('web', file));
+  await cp(from('icons/icon-192.png'), to('web/icon-192.png'));
 }
 
 async function flatten(target: string, files: string[]): Promise<void> {
@@ -58,7 +53,7 @@ async function extension(browser: 'chrome' | 'firefox'): Promise<void> {
   for (const file of ['check.html', 'popup.html']) await cp(from('extension', file), to(target, file));
   const icons: Record<string, string> = {};
   for (const size of [16, 32, 48, 128]) {
-    png(size, to(target, `icon-${size}.png`));
+    await cp(from(`icons/icon-${size}.png`), to(target, `icon-${size}.png`));
     icons[size] = `icon-${size}.png`;
   }
   for (const [language, messages] of Object.entries(MESSAGES)) {

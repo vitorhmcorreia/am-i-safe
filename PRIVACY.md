@@ -1,0 +1,32 @@
+# Privacy
+
+Applies to the website, the browser extension and the Android app. Last changed: 2026-12-26.
+
+**We collect nothing.** The project has no server. There are no accounts, cookies, statistics, adverts or crash reports.
+
+**What happens to a link you check.** It is read and analysed on your own device. It isn't opened. It isn't sent to us or to
+anyone else until you press a scanner's button.
+
+**What a scanner receives.** Pressing a button opens that company's page in your browser with the link filled in.
+VirusTotal, Google Safe Browsing and Norton Safe Web receive the whole link; the others receive only the site's name. From
+then on that company's own privacy policy applies. Some, VirusTotal among them, keep links and show them to others. If a link seems to
+hold an email address or a personal code, only the site's address is sent unless you untick that choice. A user name and
+password written into a link are never sent.
+
+**What stays on your device**
+
+- Your language choice (website).
+- The link on screen, in the browser's own history for that tab, so that Back and reload work.
+- Which browser you normally use (Android app).
+
+**Permissions**
+
+- *Extension*: "context menus", for the right-click item, and "active tab", which reveals the current page's address only when
+  you open the extension's window. It can't read the pages you visit.
+- *Android app*: none. Without the internet permission it can't send anything; only your browser can.
+
+**Hosting.** The website is served by GitHub Pages, and GitHub [may log visitors' IP
+addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). The link
+you check is never part of the address GitHub sees.
+
+Questions: [open an issue](https://github.com/vitorhmcorreia/am-i-safe/issues).
