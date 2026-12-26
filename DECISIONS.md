@@ -112,9 +112,9 @@ An arrow or emoji right after a link in a sentence is taken as decoration, so a 
 
 ## D23. The iPhone icon has colours of its own: yellow on navy (2026-12-26)
 Everywhere else the icon stays navy on yellow.
-**Why:** with home screen icons set to Dark, iOS replaces a flat background with black and leaves the rest. The navy letter was then almost invisible (seen on an iPhone).
-A yellow letter is readable on navy and on black, so it doesn't matter whether iOS replaces the navy too.
+**Why:** with home screen icons set to Dark, iOS usually replaces a flat background with black and leaves the rest. The navy letter was then almost invisible (seen on an iPhone).
+A yellow letter is readable on navy and on black, so it doesn't matter whether iOS replaces the navy too. *It does: seen on the iPhone the same day, and the letter is easy to read.*
 **Considered:** a second icon for dark mode. A [test on an iPad](https://github.com/MacheteBang/pollyanna/issues/118) found that `media` on `apple-touch-icon` is ignored, and no other way is documented for a website.
 Navy everywhere, for one look: it would change the extension and the Android app, which don't have the problem.
-A background with a pattern, which iOS may leave alone: that rests on a guess about how iOS picks the background.
+A background with a pattern: in the same test a checked cloth had one of its colours turned black, which made it worse. Only a grid without a main colour was left alone.
 **Cost:** the iPhone icon doesn't match the others. An icon already on a home screen changes only when it is removed and added again.

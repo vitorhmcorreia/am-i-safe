@@ -23,7 +23,7 @@ async function icon(size: number, file: string, drawing = svg): Promise<void> {
 const android = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 await mkdir(join(root, 'src/icons'), { recursive: true });
 await Promise.all([
-  // iOS rounds the corners itself and paints anything transparent black, so its icon is a full square.
+  // iOS rounds the corners itself and fills anything transparent (with black, by some reports; not seen here), so its icon is a full square.
   icon(180, 'src/web/apple-touch-icon-navy.png', iphone),
   ...[16, 32, 48, 128].map((size) => icon(size, `src/icons/icon-${size}.png`)),
   ...Object.entries(android).map(([density, size]) => icon(size, `android/app/src/main/res/mipmap-${density}/ic_launcher.png`)),

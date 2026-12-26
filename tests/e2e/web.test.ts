@@ -193,7 +193,7 @@ test('what could not be read is mentioned, and what may not be a link is marked 
   assert.match(await page.locator('.cut').innerText(), /two sentences/);
 });
 
-test('the icon for the iPhone home screen has no transparent parts, which iOS would paint black', async () => {
+test('the icon for the iPhone home screen has no transparent parts, which iOS would fill in itself, and is the same on both pages', async () => {
   const page = await open();
   const icon = await page.evaluate(async () => {
     const image = new Image();
@@ -206,6 +206,10 @@ test('the icon for the iPhone home screen has no transparent parts, which iOS wo
     return { size: [image.width, image.height], solid: data.every((value, index) => index % 4 !== 3 || value === 255) };
   });
   assert.deepEqual(icon, { size: [180, 180], solid: true });
+  const address = () => page.locator('link[rel=apple-touch-icon]').evaluate((link) => (link as HTMLLinkElement).href);
+  const home = await address();
+  await page.goto(url + 'install.html');
+  assert.equal(await address(), home);
 });
 
 test('the icon for the iPhone home screen stays readable when iOS replaces its background with black', async () => {
