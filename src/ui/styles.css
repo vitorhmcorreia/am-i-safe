@@ -1,0 +1,169 @@
+/*
+ * The one visual idea: a highlighter pen. We mark what deserves a look; we never paint a link green or red,
+ * because colour would be a verdict. Type is Atkinson Hyperlegible, drawn so that I, l, 1, O and 0 can't be confused.
+ *
+ * Old Android web views (Chrome 69+) must render this: grid gaps instead of flex gaps, no :has(), no color-mix().
+ */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('./fonts/atkinson-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: #f3f5f8;
+  --card: #ffffff;
+  --ink: #17233b;
+  --ink-soft: #4c5972;
+  --line: #c9d1de;
+  --action: #1f4fd8;
+  --action-strong: #163fb3;
+  --on-action: #ffffff;
+  --marker: #ffe14d;
+  --on-marker: #17233b;
+  --marker-soft: #fff6c7;
+  --error: #a3220f;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111a2b;
+    --card: #1a2539;
+    --ink: #eef2f9;
+    --ink-soft: #b1bdd2;
+    --line: #3b4963;
+    --action: #8fb1ff;
+    --action-strong: #b3caff;
+    --on-action: #0f1a30;
+    --marker: #ffe14d;
+    --on-marker: #17233b;
+    --marker-soft: #35331f;
+    --error: #ffab9c;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { line-height: 1.2; font-weight: 700; }
+h2 { font-size: 1.375rem; }
+h3 { font-size: 1.0625rem; line-height: 1.35; }
+a { color: var(--action); text-underline-offset: 0.18em; }
+:focus { outline: 3px solid var(--action); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
+[tabindex='-1']:focus { outline: none; }
+.quiet { color: var(--ink-soft); font-size: 0.9375rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.value { font-weight: 650; overflow-wrap: anywhere; word-break: break-word; }
+.value-short { white-space: nowrap; }
+.icon { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.column { width: 100%; max-width: 44rem; margin: 0 auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+
+/* Buttons */
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3rem; padding: 0.6rem 1.15rem;
+  border: 1.5px solid var(--ink-soft); border-radius: var(--radius);
+  background: var(--card); color: var(--ink);
+  font: inherit; font-weight: 650; text-align: center; text-decoration: none; cursor: pointer;
+}
+.button:hover { border-color: var(--action); color: var(--action-strong); }
+.button-main { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.button-main:hover { background: var(--action-strong); border-color: var(--action-strong); color: var(--on-action); }
+.button-small { min-height: 2.75rem; margin-top: 0.75rem; }
+
+/* Form */
+.checker { display: grid; grid-gap: 0.6rem; }
+.checker label { font-weight: 650; }
+.checker textarea {
+  width: 100%; min-height: 4.25rem; padding: 0.8rem 0.9rem; resize: vertical;
+  border: 1.5px solid var(--ink-soft); border-radius: var(--radius);
+  background: var(--card); color: var(--ink); font: inherit; font-size: 1.125rem;
+}
+.checker textarea::placeholder { color: var(--ink-soft); }
+.checker textarea[aria-invalid] { border-color: var(--error); }
+.checker-actions { display: grid; grid-template-columns: 1fr auto; grid-gap: 0.6rem; }
+.error { color: var(--error); font-weight: 650; }
+.error:empty { display: none; }
+
+/* With a report open, the page is about that link and nothing else. */
+.again { display: none; align-items: center; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--action); font: inherit; font-weight: 650; cursor: pointer; }
+.again::before { content: ''; width: 0.55em; height: 0.55em; margin: 0 0.5em 0 0.15em; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.has-report .checker { display: none; }
+.has-report .again { display: inline-flex; }
+
+/* Report */
+.report { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 2.25rem; padding-top: 0.5rem; }
+.report h2 { margin-bottom: 0.9rem; }
+.plate { padding: 1.25rem; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--card); }
+.plate > * + * { margin-top: 0.75rem; }
+.report .plate-title { margin: 0; font-size: 1rem; font-weight: 650; color: var(--ink-soft); }
+.report .plate-warning { margin: 0; font-size: 1.25rem; }
+.address { font-size: 1.75rem; line-height: 1.35; overflow-wrap: break-word; overflow-wrap: anywhere; font-size: clamp(1.6rem, 1.1rem + 2.6vw, 2.5rem); margin-top: 0.25rem; }
+.address-long { font-size: 1.375rem; }
+.address .front { color: var(--ink-soft); }
+.address .site { font-weight: 750; border-bottom: 3px solid var(--action); }
+mark { background: var(--marker); color: var(--on-marker); border-radius: 3px; padding: 0 0.08em; box-shadow: 0 0 0 2px var(--marker); }
+details summary { cursor: pointer; color: var(--action); font-weight: 650; min-height: 2.75rem; display: flex; align-items: center; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: ''; width: 0.5em; height: 0.5em; margin: -0.2em 0 0 0.6em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details[open] summary::after { transform: rotate(225deg); margin-top: 0.3em; }
+.plate details { margin-bottom: -0.75rem; }
+.plate details[open] { margin-bottom: 0; }
+.full { padding: 0.75rem; background: var(--paper); border-radius: 6px; word-break: break-all; font-size: 0.9375rem; max-height: 14rem; overflow: auto; }
+
+.others ul { display: grid; grid-gap: 0.5rem; margin-top: 0.5rem; justify-items: start; }
+.chip { min-height: 2.75rem; max-width: 100%; padding: 0.4rem 0.9rem; border: 1.5px solid var(--line); border-radius: 1.4rem; background: transparent; color: var(--action); font: inherit; font-weight: 650; cursor: pointer; word-break: break-all; text-align: left; }
+.chip:hover { border-color: var(--action); }
+
+.facts > ul { display: grid; grid-gap: 0.75rem; }
+.fact { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-gap: 0.8rem; padding: 1rem 1.1rem; border-radius: var(--radius); }
+.fact .icon { margin-top: 0.1em; }
+.fact p { margin-top: 0.2rem; }
+.fact-look { background: var(--marker-soft); }
+.fact-note { background: var(--card); }
+.fact-note .icon { color: var(--ink-soft); }
+.letters { margin-top: 0.6rem; }
+.letters li + li { margin-top: 0.25rem; }
+.letters .value:first-child { background: var(--marker); color: var(--on-marker); border-radius: 3px; padding: 0 0.35em; }
+
+.scan .button-main { width: 100%; }
+.scan .button { flex-direction: column; min-height: 4rem; }
+.scan .scanner { align-items: flex-start; justify-content: flex-start; padding: 0.8rem 0.9rem; text-align: left; }
+.scanner-name { font-size: 1rem; line-height: 1.35; }
+.button-main .scanner-name { font-size: 1.125rem; }
+.scanner-name .icon { width: 1em; height: 1em; margin-left: 0.4em; vertical-align: -0.1em; }
+.scanner-about { font-size: 0.875rem; font-weight: 400; line-height: 1.35; }
+.scanner .scanner-about { color: var(--ink-soft); }
+.scanner-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); grid-gap: 0.6rem; margin-top: 0.6rem; }
+.scan > .quiet { margin-top: 0.6rem; }
+.personal { padding: 1rem 1.1rem; margin-bottom: 0.9rem; border: 1.5px dashed var(--ink-soft); border-radius: var(--radius); }
+.personal label { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-gap: 0.7rem; margin-top: 0.7rem; cursor: pointer; }
+.personal label .quiet { display: block; }
+.personal input { width: 1.4rem; height: 1.4rem; margin: 0.1rem 0 0; accent-color: var(--action); }
+
+.reading li { padding: 0.65rem 0; border-top: 1px solid var(--line); }
+.reading .decide { padding-top: 0.75rem; border-top: 1px solid var(--line); font-weight: 650; }
+.open { padding-top: 1.25rem; text-align: center; }
+.open .button { width: 100%; }
+.open p { margin-top: 0.5rem; }
+
+@media (max-width: 26rem) {
+  .plate { padding: 1rem; }
+  .scanner-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  mark { outline: 2px solid; }
+}

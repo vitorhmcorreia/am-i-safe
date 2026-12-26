@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Am I Safe?</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main class="column">
+    <!-- Shown until the script has started. A web view too old to run it leaves this in place. -->
+    <div id="checker"><div class="too-old">
+      <p><strong>This phone’s “Android System WebView” is too old for this app.</strong> Update it in the Play Store, then open the app again. Until then, you can paste links at virustotal.com.</p>
+      <p lang="pt-PT"><strong>O “Android System WebView” deste telemóvel é demasiado antigo para esta aplicação.</strong> Atualize-o na Play Store e volte a abrir. Até lá, pode colar links em virustotal.com.</p>
+    </div></div>
+    <section id="always" class="always" hidden>
+      <h2 data-t="android.always.title"></h2>
+      <p data-t="android.always.text"></p>
+      <a class="button" href="amisafe://default-browser" data-t="android.always.button"></a>
+    </section>
+    <p id="share" class="quiet share" hidden data-t="android.share"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "name": "am-i-safe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "See where a link really goes, then ask reputable scanners about it. You decide.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "dev": "node scripts/build.ts --serve",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\"",
+    "test:e2e": "node --test --test-concurrency=4 \"tests/e2e/*.test.ts\"",
+    "test:device": "node --test tests/device/android.test.ts",
+    "lint:firefox": "web-ext lint --source-dir dist/extension-firefox",
+    "lookalikes": "node scripts/generate-lookalikes.ts",
+    "package": "node scripts/package.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "punycode": "^2.3.1",
+    "tldts": "^7.6.10"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@types/punycode": "^2.1.4",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "web-ext": "^10.10.0"
+  }
+}

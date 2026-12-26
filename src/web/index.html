@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Am I Safe? See where a link really goes</title>
+  <meta name="description" content="Paste a suspicious link, see the real address behind it, and ask VirusTotal, Google Safe Browsing and others. Free, private, no account.">
+  <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2b" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Am I Safe?">
+  <meta property="og:description" content="See where a link really goes before you open it.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vitorhmcorreia.github.io/am-i-safe/">
+  <meta property="og:image" content="https://vitorhmcorreia.github.io/am-i-safe/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="32" height="32"><span data-t="app.name">Am I Safe?</span></a>
+    <div id="languages" class="languages" role="group" data-t-label="web.language"></div>
+  </header>
+
+  <main>
+    <div class="column hero">
+      <h1 data-t="app.tagline">See where a link really goes before you open it.</h1>
+      <div id="checker"></div>
+      <div class="help">
+        <p class="quiet only-touch" data-t="input.how.phone">On a phone: press and hold the link, then choose Copy. Don’t tap it.</p>
+        <p class="quiet only-mouse" data-t="input.how.computer">On a computer: right-click the link, then choose Copy link.</p>
+      </div>
+      <div class="quiz" role="group" aria-labelledby="quiz">
+        <p id="quiz" data-t="web.quiz">One of these two is fake. Can you tell which?</p>
+        <div id="quiz-options"></div>
+      </div>
+      <noscript><p><strong>This page needs JavaScript to read the link inside your browser.</strong> You can also paste it at virustotal.com.</p></noscript>
+    </div>
+
+    <div class="column about">
+      <section aria-labelledby="how">
+        <h2 id="how" data-t="web.how.title">How it works</h2>
+        <ol class="steps">
+          <li><h3 data-t="web.how.1.title">You paste, we read the address</h3><p data-t="web.how.1.text">It happens inside your browser. The link isn’t opened and isn’t sent to us.</p></li>
+          <li><h3 data-t="web.how.2.title">We point at what’s odd</h3><p data-t="web.how.2.text">Letters from other alphabets, borrowed names, hidden destinations. Scanners often miss these.</p></li>
+          <li><h3 data-t="web.how.3.title">You ask the scanners and decide</h3><p data-t="web.how.3.text">One tap opens a trusted scanner with your link already filled in.</p></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="get">
+        <h2 id="get" data-t="web.get.title">Check links where you find them</h2>
+        <div class="get">
+          <div><h3 data-t="web.get.extension.title">Browser extension</h3><p data-t="web.get.extension.text">Right-click any link and choose “Check this link”. For Chrome, Edge, Brave and Firefox.</p><a data-t="web.get.extension.link" href="https://github.com/vitorhmcorreia/am-i-safe/blob/main/docs/INSTALL.md#browser-extension">Get the extension</a></div>
+          <div><h3 data-t="web.get.android.title">Android app</h3><p data-t="web.get.android.text">Share a link from any app, or have every link checked before it opens. The app has no internet permission.</p><a data-t="web.get.android.link" href="https://github.com/vitorhmcorreia/am-i-safe/blob/main/docs/INSTALL.md#android-app">Get the Android app</a></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="privacy">
+        <h2 id="privacy" data-t="web.privacy.title">Your privacy</h2>
+        <p data-t="web.privacy.text">No accounts, cookies, statistics or ads. This page can’t send your link anywhere by itself: it leaves only when you press a scanner button.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="column foot quiet">
+    <p><a data-t="web.source" href="https://github.com/vitorhmcorreia/am-i-safe">Source code</a> <a data-t="web.problem" href="https://github.com/vitorhmcorreia/am-i-safe/issues">Report a problem</a></p>
+    <p data-t="web.independent">Independent project, not affiliated with the scanners or companies named here.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="check_link">Verificar link</string>
+    <string name="choose_browser">Que navegador costuma usar?</string>
+    <string name="now_default">Os links em que tocar noutras aplicações param aqui primeiro.</string>
+    <string name="nothing_copied">Ainda não copiou nada. Mantenha o dedo num link e escolha Copiar.</string>
+    <string name="no_browser">Não foi encontrado nenhum navegador para abrir este link.</string>
+    <string name="no_settings">Abra as definições do telemóvel e procure “Aplicações predefinidas”.</string>
+    <string name="no_web_view">Esta aplicação precisa do “Android System WebView”. Instale-o ou atualize-o na Play Store e tente de novo.</string>
+</resources>

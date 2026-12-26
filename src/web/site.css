@@ -1,0 +1,29 @@
+.top { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; }
+.brand { display: inline-flex; align-items: center; color: var(--ink); font-weight: 750; font-size: 1.125rem; text-decoration: none; min-height: 2.75rem; }
+.brand img { margin-right: 0.6rem; }
+.languages button { min-height: 2.75rem; min-width: 2.75rem; padding: 0 0.6rem; border: 0; background: none; color: var(--ink-soft); font: inherit; cursor: pointer; }
+.languages button[aria-pressed='true'] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.35em; text-decoration-color: var(--marker); }
+
+.hero { padding-top: 1.75rem; padding-bottom: 3.5rem; }
+h1 { font-size: 2.125rem; font-size: clamp(2.125rem, 1.3rem + 4vw, 3.375rem); line-height: 1.08; font-weight: 780; letter-spacing: -0.015em; margin-bottom: 1.75rem; text-wrap: balance; }
+.help { margin-top: 0.9rem; }
+.quiz { margin-top: 2rem; }
+.quiz p { font-weight: 650; }
+.quiz div { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 0.6rem; margin-top: 0.6rem; }
+/* One ordinary typeface for both, as in a real message: our own font would give the fake letter away. */
+.quiz .button { min-height: 4rem; padding: 0.5rem; font-family: Arial, 'Liberation Sans', Roboto, sans-serif; font-size: 1.375rem; font-weight: 400; }
+.only-touch { display: none; }
+@media (hover: none) { .only-touch { display: block; } .only-mouse { display: none; } }
+
+.has-report h1, .has-report .help, .has-report .quiz, .has-report .about { display: none; }
+.has-report .hero { padding-top: 0.25rem; }
+
+.about { display: grid; grid-gap: 3rem; padding-top: 3rem; padding-bottom: 3.5rem; border-top: 1px solid var(--line); }
+.about h2 { margin-bottom: 1rem; }
+.steps { counter-reset: step; display: grid; grid-gap: 1.1rem; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); }
+.steps li::before { content: counter(step); grid-row: span 2; font-size: 1.5rem; line-height: 1.1; font-weight: 750; color: var(--action); }
+.get { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); grid-gap: 1.75rem; }
+.get a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 650; }
+.foot { padding-top: 1.5rem; padding-bottom: 2.5rem; border-top: 1px solid var(--line); }
+.foot a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-right: 1.25rem; }

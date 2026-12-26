@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Am I Safe?</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="extension.css">
+  <script src="popup.js" defer></script>
+</head>
+<body class="popup">
+  <form id="form" class="checker" novalidate>
+    <label for="link" data-t="input.label"></label>
+    <textarea id="link" rows="2" spellcheck="false" autocomplete="off" data-t-placeholder="input.placeholder"></textarea>
+    <p id="error" class="error" role="alert"></p>
+    <button type="submit" class="button button-main" data-t="input.check"></button>
+  </form>
+  <button id="page" type="button" class="button" hidden data-t="ext.popup.page"></button>
+  <p class="quiet" data-t="ext.popup.tip"></p>
+</body>
+</html>

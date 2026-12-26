@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Am I Safe?</string>
+    <string name="check_link">Check link</string>
+    <string name="choose_browser">Which browser do you use?</string>
+    <string name="now_default">Links you tap in other apps will stop here first.</string>
+    <string name="nothing_copied">Nothing copied yet. Press and hold a link, then choose Copy.</string>
+    <string name="no_browser">No browser found to open this link.</string>
+    <string name="no_settings">Open your phone’s settings and look for “Default apps”.</string>
+    <string name="no_web_view">This app needs “Android System WebView”. Install or update it in the Play Store, then try again.</string>
+</resources>
