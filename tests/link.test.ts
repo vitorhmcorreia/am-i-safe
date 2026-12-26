@@ -119,9 +119,21 @@ test('the next word can be glued to an address too', () => {
     assert.deepEqual(links(`A conta em www.cgd.pt foi suspensa. Entre em ${text}`).map((item) => [item.href, item.hidden]), [['https://www.cgd.pt/', undefined], ['https://evil.top/', undefined]], text);
   }
   for (const text of ['evil.top.Caso contrario', 'evil.top.Obrigado.Equipa CTT', 'evil.top-Obrigado', 'evil.topClique']) {
-    for (const input of [text, `https://${text}`]) assert.deepEqual(links(`Regularize em ${input}`).map((item) => item.href), ['https://evil.top/'], input);
+    assert.deepEqual(links(`Regularize em ${text}`).map((item) => item.href), ['https://evil.top/'], text);
+    assert.equal(links(`Regularize em https://${text}`)[0]!.href, 'https://evil.top/', `https://${text}`);
   }
   assert.deepEqual(links('Entre em https://evil.top.Se nao pagar').map((item) => item.href), ['https://evil.top/', 'https://evil.top.se/']);
+  for (const text of ['CTT-taxa.top.Se nao pagar', 'https://CTT-taxa.top.Se nao pagar', 'CTT-TAXA.TOP.Se nao pagar', 'ctt-taxa.top.SE NAO PAGAR', 'Ctt-Taxa.Top.Se nao pagar', 'https://Ctt-Taxa.Top.Se nao pagar', 'CTT-TAXA.TOP.SE NAO PAGAR']) {
+    assert.deepEqual(links(`Regularize em ${text}`).map((item) => item.href), ['https://ctt-taxa.top/', 'https://ctt-taxa.top.se/'], text);
+  }
+  assert.deepEqual(links('Go to evil.com.Do not wait').map((item) => item.href), ['https://evil.com/', 'https://evil.com.do/'], 'com.do is an ending too');
+  for (const text of ['WWW.GOOGLE.COM', 'Www.Google.Com', 'Www.Cgd.Pt', 'LOJA.COM.BR']) assert.equal(link(`Entre em ${text} hoje`).host, text.toLowerCase());
+  for (const text of ['WWW.AMAZON.CO.UK', 'Www.Amazon.Co.Uk']) assert.equal(link(`Entre em ${text} hoje`).host, 'www.amazon.co.uk', text);
+  for (const host of ['jira.company.local', 'app.dev.internal', 'wiki.team.corp', 'grafana.example.com.internal']) {
+    assert.equal(link(`Veja https://${host} agora`).host, host, 'a machine at work is not the public site it resembles');
+    assert.equal(readInput(`Veja ${host} agora`).kind, 'not-a-link', host);
+  }
+  assert.ok(links('Veja https://bank.pt.evil.newending agora').some((item) => item.href === 'https://bank.pt.evil.newending/'), 'what was written is always listed');
   assert.equal(link('https://nas.home-lan').href, 'https://nas.home-lan/', 'a machine at home keeps its name');
   assert.equal(links('Entre em cgd-seguro.Top hoje')[0]!.doubt, undefined, 'a hyphen is no missing space');
   assert.deepEqual(links('Entre em evil.top.Se nao pagar').map((item) => [item.href, item.doubt]), [['https://evil.top/', undefined], ['https://evil.top.se/', 'sentences']]);
@@ -138,6 +150,7 @@ test('two addresses in one word are both listed', () => {
     ['wa.me/?text=veja+https://evil.top/x', ['https://evil.top/x', 'https://wa.me/?text=veja+https://evil.top/x']],
     ['https://google.com/a_https://evil.top/x', ['https://google.com/a_https://evil.top/x', 'https://evil.top/x']],
     ['https://google.com/?a=1?b=https://evil.top/x', ['https://google.com/?a=1?b=https://evil.top/x', 'https://evil.top/x']],
+    ['https://google.com/?q=%22https://evil.top/x', ['https://google.com/?q=%22https://evil.top/x', 'https://evil.top/x']],
     ['https://google.com/#/https://evil.top/x', ['https://google.com/#/https://evil.top/x', 'https://evil.top/x']],
     ['bank.pt/?to=https://evil.top/x', ['https://bank.pt/?to=https://evil.top/x']],
   ];
@@ -219,8 +232,21 @@ test('survives very long and hostile input quickly', () => {
   for (const text of ['a.'.repeat(200_000), 'https://' + 'a'.repeat(300_000), '('.repeat(50_000) + ')'.repeat(50_000), 'a-'.repeat(50_000) + '.com', 'x@'.repeat(50_000), `a@${'.'.repeat(190_000)}/`, ('a'.repeat(60) + '.').repeat(3000) + ' x']) readInput(text);
   const elapsed = performance.now() - started;
   assert.ok(elapsed < 300, `took ${Math.round(elapsed)} ms`);
+  // A pattern whose halves accept the same character doubles its time with each one; 40 of them would never end.
+  for (const char of ['\u20E3', '\u2460', '\u2122', '❤', '·', '\uFE0F', '\u0301', '-', '_', '.', '@', '%20', '…', '—']) for (const [before, after] of [['a', ''], ['a.pt', '.'], ['https://a.pt', '.x'], ['a.pt/', '=']]) {
+    const start = performance.now();
+    readInput(`www.cgd.pt ${before}${char.repeat(40)}${after}`);
+    assert.ok(performance.now() - start < 200, `${before} ${char}`);
+  }
+  // One long run of the same character: a pattern such as /-+$/ starts again at each one.
+  for (const char of ['-', '_', '\u200B', '\u00AD', '.', ' ', '\u20E3', '❤', '(', '@', ':', '/', '%', ',']) for (const [before, after] of [['a', 'b.pt'], ['https://a.pt', '.x/y'], ['a.pt/', 'x']]) {
+    const start = performance.now();
+    readInput(`www.cgd.pt ${before}${char.repeat(100_000)}${after}`);
+    const took = performance.now() - start;
+    assert.ok(took < 1000, `${before} ${JSON.stringify(char)} took ${Math.round(took)} ms`);
+  }
   // Each would take minutes if the time grew with the square of the length.
-  for (const piece of ['a/', 'a@', 'a:', 'https:', 'https://', 'https:a,', 'a.zz/', 'a.zz@', '(a.pt/x)', '[a](', '[a](b.pt)', 'a.pt/,', ',a.pt/x', '👉a.pt', 'https://a.pt/x', '\u200ba.pt ', 'a\u2460.a', 'a.pt.A', 'https://a\u2460.a', '?a=https://a.pt/', 'www.', '❤.a']) {
+  for (const piece of ['a/', 'a@', 'a:', 'https:', 'https://', 'https:a,', 'a.zz/', 'a.zz@', '(a.pt/x)', '[a](', '[a](b.pt)', 'a.pt/,', ',a.pt/x', '👉a.pt', 'https://a.pt/x', '\u200ba.pt ', 'a\u2460.a', 'a.pt.A', 'https://a\u2460.a', '?a=https://a.pt/', `a${'\u20E3'.repeat(19)}`, 'www.', '❤.a']) {
     const start = performance.now();
     readInput(piece.repeat(Math.floor(100_000 / piece.length)));
     const took = performance.now() - start;

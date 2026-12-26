@@ -8,9 +8,13 @@ Ideas, roughly in order of value. Nothing here is promised.
 - **Test with non-technical people.** Watch five of them check a suspicious message. Everything below should be re-ordered by what they stumble on.
 
 ## Reading links better
-- Read site names that contain emoji (`i❤.ws`), and pictures of buttons that send a form. Today the first is reported as unreadable, and the second isn't noticed.
-- Small gaps left in finding links in a message: `evil.top.se nao pagar` without a capital is read as `evil.top.se` only; `www.bank.pt/help,or call` keeps `,or` in the address;
-  `www.bank.pt①x.top` without `https://` is listed as two sites, though a browser would open one. File names in link-like shapes (`doc.de-test`) are listed too.
+- Read site names that contain emoji (`i❤.ws`), and pictures of buttons that send a form. Today `https://i❤.ws` and `i❤.ws` are reported as unreadable, `cgd❤x.top` is read as `x.top`, and the button isn't noticed.
+- Small gaps left in finding links in a message: `evil.top.se nao pagar` without a capital is read as `evil.top.se` only, and `evil.top.local de entrega` as no link;
+  `Evil.Com.Do not` as `evil.com.do` only, because `com.do` exists; `www.bank.pt/help,or call` keeps `,or` in the address;
+  `www.bank.pt①x.top` without `https://` is listed as two sites, though a browser would open one. File names and ordinary words in link-like shapes (`doc.de-test`, `5€/mes.No ano`, `ana@site.pt/912345678`) are listed too, `Booking®.com` is called unreadable,
+  and `ctt.Top hoje` is marked as two sentences although it may be the link.
+  `https://www.bank.pt+x.evil.top` is listed as two sites without a word about it: Chromium refuses to open it, Safari and Firefox weren't tried.
+  An address in capitals whose middle part is an ending too is listed twice, as `maps.google` and `maps.google.com` for `MAPS.GOOGLE.COM`.
 - Compare a link's visible text with its destination in Chrome too, using `activeTab` with the `scripting` permission at the moment of the right-click.
 - Recognise redirects whose destination has no `https://`: `google.com/amp/s/…`, `google.com/url?q=site.com`, `translate.goog`. Today they are described as ordinary Google links.
 - On Android, a scanner button does nothing in the first moments after the phone starts: the system's setup assistant is then the default browser. Skip it when choosing where to open links.

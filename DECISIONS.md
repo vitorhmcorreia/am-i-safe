@@ -104,7 +104,8 @@ called the UK tax office "free hosting" because it trusted the private half of t
 Extends D18. A full link is read by the platform's own parser up to the first slash. Without `https://`, a name starts at the first letter or digit, even inside a word, and ends at the first character no name can have.
 What starts like a link and can't be read is mentioned.
 **Why:** splitting at spaces and then cleaning each word needed a new exception for every symbol, and each one missed left the person with a report about the bank's real address only.
-The first draft used the second rule for full links too. A review showed that it then named another site than the browser opens (`https://www.bank.ptⓧ.top` is `bank.ptx.top`).
+The first draft used the second rule for full links too. A review showed that it then named another site than the browser opens (`https://www.bank.ptⓧ.top` is `www.bank.ptx.top`).
+When the ending of a full link doesn't exist, the shorter name before it is listed as well (`https://evil.top.Caso contrario`), never instead. Endings used only inside private networks, such as `.local`, count as existing: only the name as written is listed.
 **Cost:** more is listed than a chat app would make clickable: file names that are also valid addresses (`setup.sh`), account names. An extra entry costs a glance; a missing one can cost the account.
 An arrow or emoji right after a link in a sentence is taken as decoration, so a page whose address really ends in one is checked without it; pasted alone, the arrow or emoji is kept.
 **Considered:** copying the rules of one chat app (they differ, and people also type what they see); a longer list of symbols to strip; a ready-made link finder (none tried; it would leave things out without saying so).

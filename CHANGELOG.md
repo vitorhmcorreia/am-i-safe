@@ -1,5 +1,13 @@
 # Changelog
 
+## Not released yet (the website has it since 2026-12-26)
+
+- A short text full of the frame sign that makes `1️⃣` froze the page, and so did a very long row of hyphens or invisible characters inside an address, and a large formatted message with thousands of odd links.
+  Most of this was new in 0.1.2.
+- A full link to a machine inside a company (`https://jira.company.local`) in a sentence was replaced by `jira.company` (new in 0.1.2).
+- `CTT-taxa.top.Se nao pagar`: `ctt-taxa.top` is listed also when the address has capitals (`Ctt-Taxa.Top.Se`, `CTT-TAXA.TOP.SE`).
+- Links to files on another computer are mentioned. "Back" and "close" buttons in a formatted message are no longer called unreadable.
+
 ## 0.1.2 (2026-12-26)
 
 - Links glued to an emoji, a symbol, a bracket or another word are found: `👉evil.top`, `•evil.top`, `evil.top-click`, `evil.top(https://bank.pt)`, `https://bank.pt,evil.top/x`,

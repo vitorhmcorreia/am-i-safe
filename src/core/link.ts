@@ -27,6 +27,9 @@ export interface Link {
   port: string;
 }
 
+/** Endings used only inside private networks. */
+export const PRIVATE_ENDING = /\.(?:localhost|local|lan|home|internal|intranet|corp|arpa)$/;
+
 export function toShown(host: string): string {
   try {
     return punycode.toUnicode(host);
@@ -66,6 +69,12 @@ export function parseLink(input: string): Link | null {
     beforeAt: url.username || url.password ? safeDecode(url.username || url.password) : null,
     port: url.port,
   };
+}
+
+/** co.uk and com.br are endings of two parts; in evil.top.se only the last part is. */
+export function hasTwoPartEnding(name: string): boolean {
+  const { publicSuffix, isIcann } = parseDomain(name.toLowerCase(), { allowPrivateDomains: false, validateHostname: false });
+  return Boolean(isIcann && publicSuffix && publicSuffix.includes('.'));
 }
 
 function ownerOf(host: string): Pick<Link, 'site' | 'suffix' | 'subdomain' | 'isIp' | 'hasKnownEnding' | 'isOpenHosting'> {

@@ -145,7 +145,7 @@ test('what could not be read is mentioned, and what may not be a link is marked 
   await paste(page, 'Pague aqui', '<a href="intent://evil.top/#Intent;scheme=https;end">Pague aqui</a>');
   assert.match(await page.locator('#link-error').innerText(), /couldn.t read it: intent:\/\/evil\.top/);
   const bank = '<a href="https://www.cgd.pt/">Banco</a> ';
-  for (const [html, seen] of [['<a href="intent:#Intent;S.url=evil;end">Pagar</a>', /intent:#Intent/], ['<a href="data:text/html,x">Pagar</a>', /data:text/], ['<a href="evil.top/x">Pagar</a>', /evil\.top/], ['<a href="javascript:void(location=\'//evil.top\')">Pagar</a>', /javascript:/]] as const) {
+  for (const [html, seen] of [['<a href="intent:#Intent;S.url=evil;end">Pagar</a>', /intent:#Intent/], ['<a href="data:text/html,x">Pagar</a>', /data:text/], ['<a href="evil.top/x">Pagar</a>', /evil\.top/], ['<a href="file://evil.top/share/x.lnk">Pagar</a>', /file:\/\/evil/], ['<a href="file:////evil.top/share/x.lnk">Pagar</a>', /evil/], ['<a href="webcal://evil.top/x.ics">Pagar</a>', /webcal:\/\/evil/], [`<a href="javascript:${' '.repeat(300)}location='//evil.top'">Pagar</a>`, /javascript/], ['<a href="javascript:void(location=\'//evil.top\')">Pagar</a>', /javascript:/]] as const) {
     await page.evaluate(() => (document.querySelector('.again') as HTMLElement).click());
     await paste(page, 'x', bank + html);
     assert.match(await page.locator('.cut').innerText(), seen, html);
@@ -159,19 +159,36 @@ test('what could not be read is mentioned, and what may not be a link is marked 
   await paste(page, 'www.cgd.pt', '<a href="https://ev il.top/x">www.cgd.pt</a>');
   assert.equal(await page.locator('.address').count(), 0, 'the text of a broken link is not the link');
   await page.fill('#link', '');
-  await paste(page, 'x', `${bank}<a href="javascript:void(0)">menu</a> <a href="javascript:void(0);">menu</a> <a href="x-apple-data-detectors://1">sexta</a> <a href="javascript:;">x</a> <a href="mailto:a@b.pt">email</a> <a href="#top">topo</a> <a href="/ajuda">ajuda</a>`);
+  await paste(page, 'x', `${bank}<a href="javascript:void(0)">menu</a> <a href="javascript:void(0);">menu</a> <a href="x-apple-data-detectors://1">sexta</a> <a href="javascript:;">x</a> <a href="javascript:window.history.go(-1)">voltar</a> <a href="javascript:return false;">x</a> <a href="file:///C:/a.docx">x</a> <a href="mailto:a@b.pt">email</a> <a href="#top">topo</a> <a href="/ajuda">ajuda</a>`);
   assert.equal(await page.locator('.cut').count(), 0, 'ordinary links that open no website are not mentioned');
   await page.click('.again');
-  const took = await page.evaluate(() => {
-    const data = new DataTransfer();
-    data.setData('text/plain', 'x');
-    data.setData('text/html', Array.from({ length: 1000 }, (_, index) => `<a href="${index}${',a.pt/'.repeat(330)}">x</a>`).join(''));
-    const start = performance.now();
-    document.querySelector('#link')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-    return performance.now() - start;
-  });
-  assert.ok(took < 3000, `2 MB of odd links took ${Math.round(took)} ms`);
-  await page.evaluate(() => (document.querySelector('.again') as HTMLElement).click());
+  // Spaces inside an address: a pattern that looks for them at its end starts again at each one.
+  for (const start of ['x', 'javascript:']) {
+    const took = await page.evaluate((start) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', 'x');
+      data.setData('text/html', `<a href="https://www.cgd.pt/">Banco</a><a href="${start}${' '.repeat(1_000_000)}x">x</a>${`<a href="${start}${' '.repeat(3000)}x">x</a>`.repeat(200)}`);
+      const started = performance.now();
+      document.querySelector('#link')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+      return performance.now() - started;
+    }, start);
+    assert.ok(took < 3000, `${start} and spaces took ${Math.round(took)} ms`);
+    await page.evaluate(() => (document.querySelector('.again') as HTMLElement).click());
+  }
+  for (const piece of [',a.pt/', ',a.zz', '.zz', 'a.b@']) {
+    const took = await page.evaluate((piece) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', 'x');
+      const size = 200;
+      data.setData('text/html', `<a href="https://www.cgd.pt/">Banco</a>${Array.from({ length: 9000 }, (_, index) => `<a href="${index}${piece.repeat(size / piece.length)}">x</a>`).join('')}`);
+      const start = performance.now();
+      document.querySelector('#link')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+      return performance.now() - start;
+    }, piece);
+    assert.ok(took < 3000, `2 MB of ${piece} took ${Math.round(took)} ms`);
+    assert.match((await page.locator('.cut').allInnerTexts()).join(), /too long to read/, 'says that not every link was looked into');
+    await page.evaluate(() => (document.querySelector('.again') as HTMLElement).click());
+  }
   await check(page, 'A encomenda foi retida.Se nao pagar');
   assert.match(await page.locator('.cut').innerText(), /two sentences/);
 });

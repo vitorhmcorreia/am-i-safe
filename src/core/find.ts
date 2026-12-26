@@ -1,6 +1,6 @@
 import { OFFICIAL } from './brands.ts';
-import { countHidden, withoutHidden } from './hidden.ts';
-import { parseLink, type Link } from './link.ts';
+import { countHidden, trimRun, withoutHidden } from './hidden.ts';
+import { hasTwoPartEnding, parseLink, PRIVATE_ENDING, type Link } from './link.ts';
 
 /** Why something written like an address may not be one. It is listed all the same, with this said beside it. */
 export type Doubt = 'sentences' | 'account';
@@ -59,8 +59,11 @@ const SCHEME = /https?:[/\\]*/iy;
 const NAME = new RegExp(`(?:${NAME_LETTER}|[${DOTS}](?=[\\p{L}\\p{N}_${RINGED}-]|:\\d*[/\\\\?#]|[/\\\\]))+`, 'iuy');
 const PORT = /:\d*(?=[/\\?#])|:\d{1,5}(?!\d)/y;
 const DOT = new RegExp(`[${DOTS}]`);
-/** `www.bank.com①.top`: a character that browsers may turn into letters, and the name goes on. Dashes and dots end a name. */
-const GOES_ON = new RegExp(`^(?:[${BULLETS}]|(?![\\0-\\x7F\\p{Pd}…])[^\\p{L}\\p{N}])+\\.[\\p{L}\\p{N}]`, 'u');
+/**
+ * `www.bank.com①.top`: a character that browsers may turn into letters, and the name goes on. Dashes and dots end a name.
+ * The two halves must never accept the same character: the time would double with each one.
+ */
+const GOES_ON = new RegExp(`^(?:[${BULLETS}]|(?![\\0-\\x7F\\p{Pd}…${BULLETS}])[^\\p{L}\\p{N}])+\\.[\\p{L}\\p{N}]`, 'u');
 const LOGIN = /^[\p{L}\p{M}\p{N}._~%!$&'*+=:-]+@$/u;
 /** Where another address may begin inside the rest of one. */
 const BREAK = /(?:[,;|()[\]{}!'*$`^]|(?![\0-\x7F])[\p{P}\p{S}])+|[^](?=https?:[/\\]{2})/giu;
@@ -166,7 +169,7 @@ function readAt(word: Word, start: number): Read {
     if (whole && parseLink(whole)?.hasKnownEnding) return complete(word, start, from + whole.length, false);
   }
 
-  name = name.replace(/[-_]+$/, '');
+  name = trimRun(name, /[-_]/, false);
   // Most words have no dot, and need no more work.
   if (!DOT.test(name) || name.length > MAX_NAME) return { end: next, found: [], unread: isAfterEmoji(text, start, name) ? short(text) : undefined };
   if (!isSite(name)) name = withoutNextWord(name) ?? name;
@@ -197,17 +200,16 @@ function readInFull(word: Word, start: number, from: number): Read {
   // An ending that doesn't exist is accepted only for a plain name, such as a machine at work.
   const known = link && (link.hasKnownEnding || link.isIp);
   if (!hasRest && link && whole === name) {
-    // `https://evil.top.Caso contrario`: the ending doesn't exist, so the last part is a word. `https://evil.top.Se nao` can be read both ways.
+    // `https://evil.top.Caso contrario`: the last part is probably a word, but it is what was written, so both are listed.
     const first = known ? beforeSentence(name) : withoutNextWord(name);
     if (first) {
-      const short = complete(word, start, from + first.length, true);
-      return known || word.isAlone ? { end: from + name.length, found: [...short.found, ...complete(word, start, from + name.length, true).found] } : short;
+      return { end: from + name.length, found: [...complete(word, start, from + first.length, true).found, ...complete(word, start, from + name.length, true).found] };
     }
   }
   if (link && (known || /^(?:.*@)?\w[\w.-]*(?::\d*)?$/.test(whole)) && !/https?:$/i.test(whole)) return complete(word, start, from + whole.length, true);
 
   // `https://bank.com,evil.com`: two addresses were glued together.
-  const site = name.replace(/[-_]+$/, '');
+  const site = trimRun(name, /[-_]/, false);
   if (site && isSite(site)) {
     const read = complete(word, start, from + site.length, true);
     // A browser would open `https://bank.com❤x.ws` as one name, which is neither of the two.
@@ -249,14 +251,22 @@ function isOneNameToBrowsers(whole: string): boolean {
   }
 }
 
-/** `evil.top.Se nao pagar` is evil.top and a new sentence, or evil.top.se. Gives the first. */
+/**
+ * `evil.top.Se nao pagar` is evil.top and a new sentence, or evil.top.se. Gives the first. In WWW.BANK.CO.UK and Www.Google.Com the
+ * capitals mean nothing; in evil.com.Do not they do, although com.do exists.
+ */
 function beforeSentence(name: string): string | null {
-  const first = /^([^\p{Lu}]+)\.\p{Lu}\p{Ll}+$/u.exec(name)?.[1];
-  return first && DOT.test(first) && isSite(first) ? first : null;
+  const [, first, last] = /^(.+)\.(\p{Lu}\p{L}*)$/u.exec(name) ?? [];
+  if (!first || !last || !DOT.test(first) || !isSite(first)) return null;
+  // The capital stands out: evil.top.Se, EVIL.TOP.Se.
+  if (/\.\p{Ll}[^.]*$/u.test(first) || (/\.\p{Lu}{2,}$/u.test(first) && /^\p{Lu}\p{Ll}+$/u.test(last))) return first;
+  return hasTwoPartEnding(name) || /^www\.[^.]+$/i.test(first) ? null : first;
 }
 
 /** `evil.top.Caso contrario`, `evil.top-click` and `evil.topClick`, where the last part is a word of the sentence, or the last few. */
 function withoutNextWord(name: string): string | null {
+  // jira.bank.local is a machine at work, not bank's website.
+  if (PRIVATE_ENDING.test(name)) return null;
   for (let words = 0; words < 4 && DOT.test(name); words++) {
     const last = Math.max(...[...DOTS].map((dot) => name.lastIndexOf(dot)));
     const own = /^(?:[^-_]+(?=[-_])|[\p{Ll}\p{N}]+(?=\p{Lu}))/u.exec(name.slice(last + 1))?.[0];
@@ -295,7 +305,7 @@ function insideRest(rest: string, offset: number): Read['found'] {
 /** `?to=https://…`, `/https://…` and `__https://…` are where a redirect leads. The report names those (innerLinks in observe.ts). */
 function isDestination(before: string, query: number): boolean {
   if (before.length <= query) return /(?:\/|__)$/.test(before);
-  const name = /[?&#][^?&#=/]*=(?:%[0-9a-f]{2}|\+)*$/i.exec(before);
+  const name = /[?&#][^?&#=/]*=(?:%(?:20|09|0a|0d)|\+)*$/i.exec(before);
   // Only the first question mark starts the names: in ?a=1?b= the second is part of a value.
   return name !== null && (before[name.index] !== '?' || name.index === query);
 }

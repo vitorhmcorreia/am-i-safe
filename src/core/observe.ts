@@ -4,7 +4,7 @@ import { ANYONE_CAN_PUBLISH, isRedirector, SHORTENERS } from './hosting.ts';
 import { findImitation, isAccented, type ImitationId } from './imitation.ts';
 import { OFFICIAL } from './brands.ts';
 import { findAddresses } from './find.ts';
-import { parseLink, safeDecode, toShown, type Link } from './link.ts';
+import { parseLink, PRIVATE_ENDING, safeDecode, toShown, type Link } from './link.ts';
 import { findPersonal, type Personal } from './personal.ts';
 
 /**
@@ -165,7 +165,7 @@ function isPrivateAddress(link: Link): boolean {
     return /^\[(?:::1?\]|f[cd][0-9a-f]{2}:|fe[89ab][0-9a-f]:)/.test(host);
   }
   if (link.isIp) return isPrivateIp4(host.split('.').map(Number));
-  return !link.hasKnownEnding && (!host.includes('.') || /\.(?:localhost|local|lan|home|internal|intranet|corp|arpa)$/.test(host));
+  return !link.hasKnownEnding && (!host.includes('.') || PRIVATE_ENDING.test(host));
 }
 
 function isPrivateIp4([a, b]: number[]): boolean {
