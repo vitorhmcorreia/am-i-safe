@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet (the website has it since 2026-12-26)
+## 0.1.3 (2026-12-26)
 
 - A short text full of the frame sign that makes `1️⃣` froze the page, and so did a very long row of hyphens or invisible characters inside an address, and a large formatted message with thousands of odd links.
   Most of this was new in 0.1.2.
