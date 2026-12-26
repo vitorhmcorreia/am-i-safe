@@ -46,7 +46,7 @@ If a link seems to hold an email address or a personal code, scanners get `https
 **Considered:** only warning. Most people would press the button anyway.
 
 ## D10. A short, hand-made list of well-known names (2026-12-26)
-About 110 names often imitated, with their real addresses, including Portuguese banks, parcel services and public services.
+About 100 names often imitated, with their real addresses, including Portuguese banks, parcel services and public services.
 **Why:** a false alarm teaches people to ignore the app. A top-1000 list would flag many innocent neighbours. Everyday words such as "booking" are compared only as a whole name.
 **Cost:** imitations of other companies are described only by their letters and structure.
 
@@ -69,3 +69,10 @@ Chosen by the owner. **Considered:** GPL-3.0, to discourage closed copies filled
 Releases of the app are signed locally, and CI builds an unsigned one.
 **Why:** a key in a CI service is one more place to steal it from, and it can never be replaced.
 **Cost:** releases need that machine, or a backup of the key.
+
+## D16. The device tests speak the browser's debugging protocol directly (2026-12-26)
+**Why:** Playwright, used for the other browser tests, can't control web views much older than itself, and old phones are where the app is most likely to break. A few dozen lines of our own run the same tests from Android 9 to 17.
+**Considered:** Android's own test framework. It needs AndroidX, which would raise the minimum Android version of the test build (see D8).
+
+## D17. The website is published only after its tests pass; the app and extension are released by hand (2026-12-26)
+**Why:** a broken page would mislead people straight away, so the tests stand in front of publishing. Releases need the signing key (D15) and a look at the scanners' pages, which robots are often refused.
