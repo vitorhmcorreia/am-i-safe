@@ -74,6 +74,11 @@ test('finds a link inside a link', () => {
     ['https://site.com/go?to=https%253A%252F%252Fevil.com', 'https://evil.com/'],
     ['https://site.com/go?to=//evil.com/x', 'https://evil.com/x'],
     ['https://web.archive.org/web/2020/https://evil.com/', 'https://evil.com/'],
+    ['https://site.com/go?to=https:evil.com/x', 'https://evil.com/x'],
+    ['https://site.com/go?to=%5C%5Cevil.com/x', 'https://evil.com/x'],
+    ['https://site.com/go?to=%20https://evil.com/x', 'https://evil.com/x'],
+    ['https://www.google.com/url?q=https://sites.google.com/view/evil', 'https://sites.google.com/view/evil'],
+    ['https://accounts.google.com/x?continue=https://mail.google.com/', undefined],
     ['https://site.com/login?next=https://www.site.com/home', undefined],
     ['https://site.com/?q=hello', undefined],
   ];
@@ -114,7 +119,7 @@ test('a public name that looks like a private address is still a public name', (
 });
 
 test('sending only the site is no answer for forms, redirects and short links', () => {
-  for (const input of ['https://docs.google.com/forms/d/e/1/viewform', 'https://www.google.com/url?q=https://evil.com/', 'https://bit.ly/3x', 'https://linktr.ee/x']) assert.equal(observe(link(input)).siteAloneMisleads, true, input);
+  for (const input of ['https://docs.google.com/forms/d/e/1/viewform', 'https://www.google.com/url?q=https://evil.com/', 'https://www.bing.com/ck/a?u=https://evil.com/', 'https://google.gr/url?q=https://evil.com/', 'https://bit.ly/3x', 'https://linktr.ee/x']) assert.equal(observe(link(input)).siteAloneMisleads, true, input);
   assert.equal(observe(link('https://example.com/a')).siteAloneMisleads, false);
 });
 

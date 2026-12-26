@@ -58,7 +58,7 @@ function readWhole(limited: string): ReadResult {
 
   const found = findLinks(text);
   if (found.length) return result(found);
-  const email = visible.split(/\s+/).map((word) => unwrap(word)).find((word) => word.length < 320 && isEmail(word));
+  const email = visible.split(/\s+/).map((word) => unwrap(word)).find(isEmail);
   return email ? { kind: 'email', address: email } : { kind: 'not-a-link' };
 }
 
@@ -68,7 +68,9 @@ export function result(found: Found[]): ReadResult {
   for (const item of found) {
     const known = unique.get(item.href);
     // The text that names a site is the one that can be compared with the destination.
-    if (!known || (!known.text && item.text) || (!known.text?.includes('.') && item.text?.includes('.'))) unique.set(item.href, { ...item, explicit: item.explicit || Boolean(known?.explicit) });
+    const better = !known || (!known.text && item.text) || (!known.text?.includes('.') && item.text?.includes('.')) ? item : known;
+    // Written out as a real link once is enough to be one.
+    unique.set(item.href, { ...better, explicit: item.explicit || Boolean(known?.explicit), doubtful: (item.doubtful && (!known || known.doubtful)) || undefined });
   }
   const all = [...unique.values()];
   if (!all.length) return { kind: 'not-a-link' };
@@ -154,5 +156,6 @@ function unwrap(text: string, before = ''): string {
 }
 
 function isEmail(text: string): boolean {
-  return /^[^\s@/:?#]+@[^\s@/:?#]+\.[^\s@/:?#]+$/.test(text);
+  // Also keeps a hostile text from freezing the page: this pattern is slow on a very long word.
+  return text.length < 320 && /^[^\s@/:?#]+@[^\s@/:?#]+\.[^\s@/:?#]+$/.test(text);
 }

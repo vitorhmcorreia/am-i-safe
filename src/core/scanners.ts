@@ -48,8 +48,15 @@ export const SCANNERS: Scanner[] = [
   },
 ];
 
-/** `https://name:password@` in the middle of a link, also when encoded; stops where that address's name would end. */
-const INNER_LOGIN = /(https?(?::|%3A)(?:\/|%2F){2})(?:(?!%2F|%3F|%23|%26)[^/?#&@\s])*(?:@|%40)/gi;
+/**
+ * `https://name:password@` in the middle of a link, also when encoded once or more, or written `//name:password@`.
+ * It stops wherever a browser would end that address's name (also at a backslash) and at a space. Past that point an @ is
+ * something else, and removing the text before it would send the scanner a different address.
+ */
+const INNER_LOGIN = new RegExp(
+  String.raw`(https?(?::|~3A)(?:[/]|~2F){1,2}|(?:=|~3D)(?:[/]|~2F){2})(?:(?:(?!~(?:2F|3F|23|26|5C|20|09|0A|0D|40))[^/?#&@\\\s+])*(?:@|~40))+`.split('~').join('%(?:25){0,3}'),
+  'gi',
+);
 
 export function scannerAddress(scanner: Scanner, link: Link, onlySite = false): string {
   return scanner.address({ href: onlySite ? siteOnly(link) : withoutLogin(link), host: link.host });

@@ -129,6 +129,12 @@ test('a formatted message is read the way a browser would read it, and never sil
   const page = await open();
   await paste(page, 'www.cgd.pt', `<a href="https://evil.top/login">www.cgd.pt</a>${' '.repeat(3_000_000)}`);
   assert.equal(await page.locator('.cut').count(), 1, 'says that part was not read');
+  const text = await open();
+  await paste(text, 'Clique aqui', `<a href="https://www.cgd.pt/">Banco</a><p>${'palavra '.repeat(40_000)} https://evil.top/x</p>`);
+  assert.equal(await text.locator('.cut').count(), 1, 'says so when the text around the links was too long');
+  const late = await open();
+  await paste(late, 'Clique aqui', `<p>${' '.repeat(2_100_000)}</p><a href="https://evil.top/x">Clique aqui</a>`);
+  assert.match(await late.locator('#link-error').innerText(), /too long/, 'does not claim that there is no link');
 });
 
 test('several links are listed for the person to choose from', async () => {

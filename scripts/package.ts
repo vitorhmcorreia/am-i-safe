@@ -1,7 +1,7 @@
 /**
  * Makes the files people download and stores accept, in dist/packages/:  npm run build && npm run package
  * File names carry no version, so that the website can link to releases/latest/download/… and never go stale.
- * Includes the signed APK when it has been built. The zips are byte-for-byte repeatable from the same source.
+ * Stops when the signed APK is missing or wasn't built from what is in dist/; `npm run package -- --no-apk` leaves it out. The zips are byte-for-byte repeatable from the same source.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -13,20 +13,31 @@ const out = join(root, 'dist/packages');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
+const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
+const { version } = read(join(root, 'package.json')) as { version: string };
+
 for (const browser of ['chrome', 'firefox']) {
   const folder = join(root, `dist/extension-${browser}`);
+  const built = (read(join(folder, 'manifest.json')) as { version: string }).version;
+  if (built !== version) throw new Error(`The ${browser} extension is version ${built}, not ${version}: run npm run build again.`);
   const files = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) => statSync(join(folder, file)).isFile()).sort();
   for (const file of files) utimesSync(join(folder, file), 946_684_800, 946_684_800);
   execFileSync('zip', ['-X', '-q', '-9', join(out, `am-i-safe-${browser}.zip`), ...files], { cwd: folder, env: { ...process.env, TZ: 'UTC' } });
 }
 const apk = join(root, 'android/app/build/outputs/apk/release/app-release.apk');
-if (existsSync(apk)) {
-  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
-  const built = JSON.parse(readFileSync(join(apk, '../output-metadata.json'), 'utf8')) as { elements: { versionName: string }[] };
-  if (built.elements[0]?.versionName !== version) throw new Error(`The APK is version ${built.elements[0]?.versionName}, not ${version}: run ./gradlew assembleRelease in android/ again.`);
+if (process.argv.includes('--no-apk')) console.log('Without the Android app. The website links to it, so do not publish a release like this.');
+else {
+  const again = 'run ./gradlew assembleRelease in android/ after npm run build.';
+  if (!existsSync(apk)) throw new Error(`There is no signed APK: ${again}`);
+  const built = (read(join(apk, '../output-metadata.json')) as { elements: { versionName: string }[] }).elements[0]?.versionName;
+  if (built !== version) throw new Error(`The APK is version ${built}, not ${version}: ${again}`);
+  const pages = join(root, 'dist/android');
+  for (const file of readdirSync(pages, { recursive: true, encoding: 'utf8' }).filter((name) => statSync(join(pages, name)).isFile())) {
+    const inside = execFileSync('unzip', ['-p', apk, `assets/${file}`], { maxBuffer: 50_000_000 });
+    if (!inside.equals(readFileSync(join(pages, file)))) throw new Error(`The APK holds another version of ${file}: ${again}`);
+  }
   copyFileSync(apk, join(out, 'am-i-safe-android.apk'));
 }
-else console.log('No signed APK found: run ./gradlew assembleRelease in android/ to include it.');
 
 const sums = readdirSync(out).sort().map((file) => `${createHash('sha256').update(readFileSync(join(out, file))).digest('hex')}  ${file}`);
 writeFileSync(join(out, 'SHA256SUMS.txt'), `${sums.join('\n')}\n`);

@@ -35,6 +35,15 @@ test('"This is not X" is said only when the characters really were exchanged', (
   for (const address of [...REAL, 'aple.com', 'apple-login.com', 'amzaon.com', 'amazon.top', 'finan\u00e7as.gov.pt', 'finan\u00e7as.pt', 'seguran\u00e7a-social.pt']) assert.notEqual(findImitation(parseLink(address)!)?.id, 'reads-like', address);
 });
 
+test('accents and short names do not hide a borrowed name', () => {
+  const found = (address: string) => findImitation(parseLink(address)!);
+  for (const [address, brand] of [['finan\u00e7as.top', 'portaldasfinancas.gov.pt'], ['mill\u00e9nium.top', 'millenniumbcp.pt'], ['seguran\u00e7a-social.pt', 'seg-social.pt'], ['bpi.top', 'bancobpi.pt'], ['bcp.top', 'millenniumbcp.pt']]) {
+    assert.equal(found(address!)?.id, 'brand-in-name', address);
+    assert.equal(found(address!)?.brand, brand, address);
+  }
+  for (const address of ['finan\u00e7as.gov.pt', 'portaldasfinan\u00e7as.gov.pt']) assert.equal(found(address), null, `${address}: only the state gives out .gov.pt`);
+});
+
 test('the very same name is not called "almost the same spelling"', () => {
   for (const address of ['mbway.top', 'viaverde.top', 'seg-social.com', 'millenniumbcp.top', 'segsocial.pt']) {
     const found = findImitation(parseLink(address)!);

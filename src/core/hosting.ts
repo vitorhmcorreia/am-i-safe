@@ -50,3 +50,10 @@ export const SHORTENERS = new Set(
   page.link app.link onelink.me share.google search.app vm.tiktok.com vt.tiktok.com`
     .split(/\s+/),
 );
+
+/** Search engines and mail filters that forward to the address inside the link. Their own good name says nothing about it. */
+const REDIRECTORS = new Set('bing.com duckduckgo.com yahoo.com yandex.ru yandex.com baidu.com urldefense.com proofpoint.com mimecast.com mimecastprotect.com barracudanetworks.com'.split(' '));
+
+export function isRedirector(site: string): boolean {
+  return REDIRECTORS.has(site) || /^google\.(?:com?\.)?[a-z]{2}$/.test(site);
+}

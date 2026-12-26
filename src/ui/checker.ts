@@ -148,7 +148,8 @@ export class Checker {
     const formatted = Boolean(incoming.html && /<a\s/i.test(incoming.html));
     if (!whole && !formatted) return;
     event.preventDefault();
-    if (read(incoming).kind === 'links') this.check(incoming);
+    const { kind } = read(incoming);
+    if (kind === 'links' || kind === 'too-long') this.check(incoming);
     else this.#input.setRangeText(incoming.text, this.#input.selectionStart, this.#input.selectionEnd, 'end');
   }
 

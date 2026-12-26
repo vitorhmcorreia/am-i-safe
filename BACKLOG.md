@@ -3,6 +3,10 @@
 Ideas, roughly in order of value. Nothing here is promised.
 
 ## Next
+- **Find links inside words, not only between spaces.** A link glued to something else is left out of a message without a word: `👉evil.top`, `•evil.top`, `evil.top—clique`,
+  `[Clique](evil.top/x)`, `evil.top(https://bank.pt)`, `https://bank.pt,evil.top/x`, `bank.pt@evil.top/login` in a sentence. Beside a real bank address, only the bank is shown. The reader needs one
+  rule for where an address starts and ends, and a way to say "something here looks like a link but couldn't be read". The same rule should decide when "retida.Se" or "suspensa.Com" is a missing space,
+  and the report should carry that mark too, not only the list.
 - **Publish in the stores.** Chrome, Firefox and Edge: packages and [text](docs/STORE-LISTING.md) are ready, accounts are needed.
 - **F-Droid**, then Google Play. F-Droid builds from source, which suits a tool that asks for trust. Play asks for an account, an app bundle and a testing period.
 - **Test with non-technical people.** Watch five of them check a suspicious message. Everything below should be re-ordered by what they stumble on.
@@ -10,6 +14,8 @@ Ideas, roughly in order of value. Nothing here is promised.
 ## Reading links better
 - Compare a link's visible text with its destination in Chrome too, using `activeTab` with the `scripting` permission at the moment of the right-click.
 - Recognise redirects whose destination has no `https://`: `google.com/amp/s/…`, `google.com/url?q=site.com`, `translate.goog`. Today they are described as ordinary Google links.
+- On Android, a scanner button does nothing in the first moments after the phone starts: the system's setup assistant is then the default browser. Skip it when choosing where to open links.
+- On Android, a shared message with very long non-Latin text may be too long for the page's address (seen in a desktop browser, not tried in the app).
 - Recognise more wrappers: Proofpoint v1/v2, Mimecast, Barracuda, base64-encoded destinations.
 - Read a link from a QR code, from a picture or the phone's camera. Fake parking and parcel codes are common.
 - Mention well-known names found in the path (`evil.com/amazon.com/login`).

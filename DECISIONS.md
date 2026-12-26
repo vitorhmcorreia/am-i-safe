@@ -20,7 +20,7 @@ VirusTotal is the large button; three more are visible and three are behind "Mor
 
 ## D4. No server, and pages that make no requests (2026-12-26)
 **Why:** with no server there is nobody to send a link to. `connect-src 'none'` blocks background requests as a second layer (it can't block navigation; corrected 2026-12-26). It also makes hosting free and leaves nothing to attack or maintain.
-**Cost:** short links can't be expanded, since that needs a request. The app says so, and points to scanners that follow them.
+**Cost:** short links can't be expanded, since that needs a request. The app says so, and points to VirusTotal, which follows them.
 
 ## D5. One core and one interface for three products (2026-12-26)
 TypeScript, bundled with esbuild. No framework.
@@ -82,7 +82,7 @@ When a message holds several links, all are listed with where each goes and what
 **Why:** an outside review of the first draft showed that scams mix the bank's real address with the fake one, and the first draft reported on whichever came first, or on the
 visible text of a disguised link. That gave a clean report about the wrong link, which is worse than no report.
 **Considered:** picking the most suspicious one. It would be a guess presented as an answer.
-**Extended the same day:** nothing is dropped in silence. Words that may only be a missing space ("retida.Se") are listed last and marked, because a rule that hid them also hid `Cgd-Reativar.Top`.
+**Extended the same day:** nothing should be dropped in silence. That is the aim, not yet the fact: links glued to other characters are still missed (see the backlog). Words that may only be a missing space ("retida.Se") are listed last and marked, because a rule that hid them also hid `Cgd-Reativar.Top`.
 
 ## D19. Links stay out of page addresses and titles (2026-12-26)
 **Why:** the first draft used `#link=…` and removed it at once, believing that was enough. The browser's history file kept it, including password-reset codes.

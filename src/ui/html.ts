@@ -25,7 +25,9 @@ export function read(incoming: Incoming): ReadResult {
   const { html } = incoming;
   const isCut = incoming.cut || (html !== undefined && html.length > MAX_HTML);
   const result = readParts({ ...incoming, html: html?.slice(0, MAX_HTML) });
-  return isCut && result.kind === 'links' ? { ...result, cut: true } : result;
+  if (!isCut) return result;
+  // "There is no link here" would be untrue of a message that was only read in part.
+  return result.kind === 'links' ? { ...result, cut: true } : { kind: 'too-long' };
 }
 
 function readParts({ text, html, seen }: Incoming): ReadResult {
@@ -53,6 +55,8 @@ function readParts({ text, html, seen }: Incoming): ReadResult {
   // What is left may hold more links, written out as text.
   for (const node of Array.from(page.querySelectorAll('style, script, title'))) node.remove();
   for (const node of Array.from(page.querySelectorAll('br, p, div, li, td, tr, h1, h2, h3, h4'))) node.after(' ');
-  found.push(...findLinks((page.body.textContent ?? '').slice(0, MAX_INPUT)));
-  return result(found);
+  const left = page.body.textContent ?? '';
+  found.push(...findLinks(left.slice(0, MAX_INPUT)));
+  const all = result(found);
+  return left.length > MAX_INPUT && all.kind === 'links' ? { ...all, cut: true } : all;
 }

@@ -29,13 +29,19 @@ test('never passes on a login, and can leave out everything but the site', () =>
 });
 
 test('a login inside an inner link is not passed on either', () => {
-  for (const input of ['https://a.com/go?u=https://me:secret@b.com/x', 'https://a.com/go?u=https%3A%2F%2Fme%3Asecret%40b.com%2Fx']) {
+  for (const input of ['https://a.com/go?u=https://me:secret@b.com/x', 'https://a.com/go?u=https%3A%2F%2Fme%3Asecret%40b.com%2Fx', 'https://a.com/go?u=//me:secret@b.com/x',
+    'https://a.com/go?u=https%253A%252F%252Fme%253Asecret%2540b.com%252Fx', 'https://a.com/go/https:/me:secret@b.com/x', 'https://a.com/go?u=https://me:p@secret@b.com/x']) {
     const sent = decodeURIComponent(scannerAddress(byId('google'), parseLink(input)!));
-    assert.doesNotMatch(sent, /secret/);
-    assert.match(decodeURIComponent(sent), /https:\/\/b\.com\/x/);
+    assert.doesNotMatch(sent, /secret/, input);
+    assert.match(decodeURIComponent(decodeURIComponent(sent)), /\/b\.com\/x/, input);
   }
-  const mail = 'https://a.com/?u=https://b.com/&e=x@y.com';
-  assert.equal(new URL(scannerAddress(byId('google'), parseLink(mail)!)).searchParams.get('url'), mail);
+});
+
+test('an @ that is not part of a login changes nothing in what a scanner receives', () => {
+  for (const input of ['https://a.com/?u=https://b.com/&e=x@y.com', 'https://www.google.com/url?q=https://evil.top%5C@www.cgd.pt/', 'https://api.whatsapp.com/send?text=https://evil.top%20fale%20com%20ana@y.com',
+    'https://api.whatsapp.com/send?text=https://evil.top+fale+com+ana@y.com', 'https://a.com/?u=https%253A%252F%252Fevil.top%255C%2540www.cgd.pt']) {
+    assert.equal(new URL(scannerAddress(byId('google'), parseLink(input)!)).searchParams.get('url'), input);
+  }
 });
 
 test('a hostile link cannot change which scanner opens', () => {

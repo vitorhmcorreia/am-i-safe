@@ -1,6 +1,6 @@
 import { describeLetter, readsAs, type Letter } from './letters.ts';
 import { countDisguised, printable } from './hidden.ts';
-import { ANYONE_CAN_PUBLISH, SHORTENERS } from './hosting.ts';
+import { ANYONE_CAN_PUBLISH, isRedirector, SHORTENERS } from './hosting.ts';
 import { findImitation, isAccented, type ImitationId } from './imitation.ts';
 import { OFFICIAL } from './brands.ts';
 import { parseLink, safeDecode, toShown, type Link } from './link.ts';
@@ -72,8 +72,8 @@ export function observe(link: Link, context: Context = {}): Report {
   const present = withoutRepetition(items.filter((item) => item !== null));
   const observations = [...present.filter((item) => item.level === 'look'), ...present.filter((item) => item.level === 'note')];
   const has = (...ids: ObservationId[]) => observations.some((item) => ids.includes(item.id));
-  // A redirect on an unknown site leaves that site worth checking; one on google.com would only get Google's good name.
-  const siteAloneMisleads = has('short-link', 'anyone-can-publish') || (has('inner-link') && link.site !== null && OFFICIAL.has(link.site));
+  // A redirect on an unknown site leaves that site worth checking; one on google.com or bing.com would only get Google's good name.
+  const siteAloneMisleads = has('short-link', 'anyone-can-publish') || (has('inner-link') && link.site !== null && (OFFICIAL.has(link.site) || isRedirector(link.site)));
   return { observations, personal: findPersonal(link, has('anyone-can-publish')), siteAloneMisleads, isPrivate, letters };
 }
 
@@ -111,7 +111,7 @@ function imitation(link: Link): Observation | null {
   const found = findImitation(link);
   if (!found) return null;
   const real = found.id === 'reads-like' ? link.site! : name(link);
-  return { id: found.id, level: found.id === 'brand-other-ending' ? 'note' : 'look', params: { brand: found.brand, real } };
+  return { id: found.id, level: found.id === 'brand-other-ending' || found.isShort ? 'note' : 'look', params: { brand: found.brand, real } };
 }
 
 function foreignLetters(link: Link, letters: Letter[]): Observation | null {
@@ -183,10 +183,13 @@ function innerLinks(link: Link): Observation[] {
   if (embedded) values.push(embedded);
   const found = new Map<string, Observation>();
   for (const value of values) {
-    const text = /^https?%3a/i.test(value) ? safeDecode(value) : value;
-    if (!/^(?:https?:)?\/\/[^/]/i.test(text)) continue;
-    const inner = parseLink(text.startsWith('//') ? `https:${text}` : text);
-    if (!inner || inner.host === link.host || (inner.site && inner.site === link.site)) continue;
+    const text = (/^\s*https?%3a/i.test(value) ? safeDecode(value) : value).trim();
+    // Browsers also accept `https:site`, `https:\\site` and `\\site`.
+    if (!/^(?:https?:[/\\]*|[/\\]{2})[^/\\]/i.test(text)) continue;
+    const inner = parseLink(/^[/\\]/.test(text) ? `https:${text}` : text);
+    if (!inner || inner.host === link.host) continue;
+    // Moving between pages of one site is ordinary, unless anyone can publish on the other one (sites.google.com).
+    if (inner.site && inner.site === link.site && !canAnyonePublish(inner)) continue;
     if (!found.has(inner.host)) found.set(inner.host, { id: 'inner-link', level: 'look', params: { inner: name(inner), real: name(link) }, inner: inner.href });
   }
   return [...found.values()];
@@ -202,9 +205,13 @@ function download(link: Link): Observation | null {
   return RISKY_FILES.test(file) ? { id: 'download', level: 'look', params: { file: file.length > 60 ? `…${file.slice(-58)}` : file } } : null;
 }
 
-function published(link: Link): Observation | null {
+function canAnyonePublish(link: Link): boolean {
   const path = new URL(link.href).pathname;
-  if (ANYONE_CAN_PUBLISH.some((place) => place.host === link.host && (!place.path || place.path.test(path)))) {
+  return ANYONE_CAN_PUBLISH.some((place) => place.host === link.host && (!place.path || place.path.test(path)));
+}
+
+function published(link: Link): Observation | null {
+  if (canAnyonePublish(link)) {
     return { id: 'anyone-can-publish', level: 'look', params: { real: link.shownHost } };
   }
   return link.isOpenHosting ? { id: 'open-hosting', level: 'note', params: { suffix: link.suffix!, real: name(link) } } : null;

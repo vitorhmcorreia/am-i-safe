@@ -30,9 +30,9 @@ flowchart LR
 ## What happens to a link
 
 1. **In.** `src/ui/html.ts` reads the formatted version of a paste when there is one, because only that holds the real destination behind a
-   link's text. `readInput` (`src/core/read.ts`) reads plain text: it finds every link, ignores prices, dates and missing spaces, undoes `hxxp` and `[.]`,
-   and explains input that isn't a web link. With several links the person chooses from a list; none is picked for them. Nothing is left out in silence: a
-   doubtful link is listed and marked, and a message too long to read whole says so.
+   link's text. `readInput` (`src/core/read.ts`) reads plain text: it finds links between spaces, ignores prices and dates, undoes `hxxp` and `[.]`,
+   and explains input that isn't a web link. With several links the person chooses from a list; none is picked for them. A
+   doubtful link is listed and marked, and a message too long to read whole says so. Links glued to other characters are still missed: see the [backlog](../BACKLOG.md).
 2. **Parse.** The platform's own `URL` parser decides where the link goes. `tldts` finds the *site*: the part someone had to
    register, such as `evil.co.uk`. `src/core/hosting.ts` lists the services where anyone can have an address, such as `github.io`.
 3. **Observe.** `observe` returns facts as `{ id, level, params }`. `look` means "often used to mislead"; `note` means "helps in reading the
@@ -47,7 +47,7 @@ flowchart LR
 - A word is misleading when it mixes alphabets, or when all its letters can pass for plain ones and the ending isn't in that alphabet too. `правда.рф`, `кот.рф` and
   `münchen.de` are ordinary names and are described as such.
 - `src/core/imitation.ts` compares the name with well-known ones (`brands.ts`), strongest statement first: the same to the eye (`аmazon`, `paypa1`), a
-  complete address in front (`booking.com-confirm.top`), the name among other words (`ctt-entrega`), a typing mistake away, the same with another ending. Only the
+  complete address in front (`booking.com-confirm.top`), the name among other words (`ctt-entrega`), the same with another ending, a typing mistake away. Only the
   first may say "this is **not** amazon.com".
 - Names that are everyday words (`word`: Apple, Booking, NOS) count only beside a word that scams add, such as *login* or *entrega*.
 - None of this makes an address trustworthy. `tests/real-and-fake.test.ts` holds both kinds of mistake: fakes that must be noticed, real sites that must be left alone.
@@ -59,7 +59,7 @@ flowchart LR
 A link must not end up in a page address: browsers write addresses to their history at once, and replacing the address afterwards doesn't remove the first entry.
 
 - *Extension:* the report page is opened with a random number, which it trades for the link with the background script, once (`src/extension/handover.ts`).
-- *Android app:* after `#link=` and `&html=`. The web view belongs to the app and keeps no history on disk.
+- *Android app:* after `#link=` and `&html=`, with `&cut=1` when the message was too long to hand over whole. The web view belongs to the app and keeps no history on disk.
 - *Website:* takes nothing from its address.
 
 What is on screen is kept in the tab's history *state*, so Back and reload work. The page title never names the link, because titles are kept in the history too.

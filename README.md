@@ -21,7 +21,7 @@ It never says "safe" or "unsafe". It shows facts and where to ask; the decision 
 
 | | What it adds |
 |---|---|
-| **Website** | Paste a link or the whole message. Every link in it is listed, and one copied from an email shows its real destination even when its text names another site. |
+| **Website** | Paste a link or the whole message. The links in it are listed, and one copied from an email shows its real destination even when its text names another site. |
 | **Extension** (Chrome, Edge, Brave, Firefox) | Right-click a link and choose "Check this link". No access to the pages you visit. |
 | **Android app** (5.0 and later) | Share a link to it, or make it the default browser so most links stop there first ([exceptions](docs/INSTALL.md#android-app)). It has no internet permission. |
 

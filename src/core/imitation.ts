@@ -7,6 +7,8 @@ export interface Imitation {
   id: ImitationId;
   /** The well-known address it resembles or mentions. */
   brand: string;
+  /** The name is so short (bpi, bcp) that others may well use it too. */
+  isShort?: true;
 }
 
 /** Well-known sites that happen to resemble another well-known name (minted.com and Vinted). Found by running the rules over a ranking of popular domains. */
@@ -47,6 +49,9 @@ export function findImitation(link: Link): Imitation | null {
   const seen = readsAs(label) ?? label;
   const foreign = [...label].some((char) => !describeLetter(char).isPlain && !isAccented(char));
 
+  // Only the state hands out .gov names, so one with its proper accents (finanças.gov.pt) can't be a stranger's.
+  if (!foreign && seen !== label && /(?:^|\.)gov(?:\.|$)/.test(link.suffix) && NAMES.some(({ key }) => key === seen)) return null;
+
   // 1. The very same name to the eye, with other characters behind it.
   for (const { key, brand, disguised } of NAMES) {
     if (label === key) continue;
@@ -70,9 +75,9 @@ export function findImitation(link: Link): Imitation | null {
   if (inFront && !link.isOpenHosting) return { id: 'brand-in-front', brand: inFront.brand.main };
 
   // 4. Exactly the name, or another name of the same owner, under a different ending.
-  const same = NAMES.find((name) => name.key === label && !(name.brand.word && name.key.length < 5));
+  const same = NAMES.find((name) => (name.key === label || name.key === seen) && !(name.brand.word && name.key.length < 5));
   if (same && same.key === keyOf(same.brand.main)) return { id: 'brand-other-ending', brand: same.brand.main };
-  if (same && same.key.length >= 5) return { id: 'brand-in-name', brand: same.brand.main };
+  if (same) return { id: 'brand-in-name', brand: same.brand.main, ...(same.key.length < 5 && { isShort: true }) };
 
   // 5. A typing mistake away.
   const near = NAMES.find((name) => isNear(seen, name) || (seen.includes('-') && seen.split('-').some((part, _, all) => isNear(part, name) && all.some((other) => other !== part && BAIT.has(other)))));

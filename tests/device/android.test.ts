@@ -89,6 +89,7 @@ async function page(ready: string): Promise<View> {
 }
 
 const start = (args: string) => {
+  shell('logcat -c');
   shell(`am force-stop ${PACKAGE}`);
   shell(`am start -W ${args}`);
 };
@@ -111,14 +112,27 @@ async function waitToLeave(): Promise<string> {
   }
   return inFront();
 }
-async function assertBrowserOpens(): Promise<void> {
-  const browsers = shell(`cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/`);
-  const front = await waitToLeave();
-  assert.notEqual(front, PACKAGE);
-  assert.ok(browsers.includes(`${front}/`), `${front} is not a browser`);
+const browsers = () => [...shell('cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/').matchAll(/^\s*([\w.]+)\//gm)].map((match) => match[1]!).filter((name) => !name.includes('amisafe'));
+/** Our own apps open web links too, and don't count. Android's log shows only the site of the address that was opened. */
+async function assertBrowserOpens(site: string): Promise<void> {
+  const names = browsers();
+  let front = await waitToLeave();
+  // The home screen can show for a moment between two apps.
+  for (let attempt = 0; attempt < 10 && !names.includes(front); attempt++) {
+    await sleep(300);
+    front = inFront();
+  }
+  assert.ok(names.includes(front), `${front} is not a browser`);
+  const opened = shell('logcat -d -s ActivityManager:I ActivityTaskManager:I').split('\n').filter((line) => line.includes('START') && line.includes(`pkg=${front}`));
+  assert.ok(opened.some((line) => line.includes(`dat=https://${site}/`)), `the browser was sent elsewhere: ${opened.join('\n') || 'nothing in the log'}`);
 }
 
-before(() => assert.match(shell(`pm path ${PACKAGE}`), /package:/, 'install the debug build first'));
+before(async () => {
+  assert.match(shell(`pm path ${PACKAGE}`), /package:/, 'install the debug build first');
+  // Some seconds after a start, Android's setup assistant poses as the default browser for a while.
+  const isSettling = () => Number.parseFloat(shell('cat /proc/uptime')) < 90 || browsers().some((name) => name.includes('setupwizard'));
+  for (let attempt = 0; attempt < 120 && isSettling(); attempt++) await sleep(1000);
+});
 after(async () => {
   view?.close();
   shell(`am force-stop ${PACKAGE}`);
@@ -168,7 +182,7 @@ test('a scanner opens in the real browser, and the report is still there afterwa
   start(`-a android.intent.action.VIEW -d 'https://example.com/' -n ${ACTIVITY}.OpenLink`);
   const view = await page('.plate');
   await view.click('[data-scanner=google]');
-  await assertBrowserOpens();
+  await assertBrowserOpens('transparencyreport.google.com');
   await sleep(1500);
   shell('input keyevent KEYCODE_BACK');
   await view.until(`document.querySelector('.plate')`);
@@ -179,5 +193,5 @@ test('"Open in browser" opens the link itself and closes the check', async () =>
   start(`-a android.intent.action.VIEW -d 'https://example.com/' -n ${ACTIVITY}.OpenLink`);
   const view = await page('.plate');
   await view.click('[data-open]');
-  await assertBrowserOpens();
+  await assertBrowserOpens('example.com');
 });

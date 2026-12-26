@@ -39,9 +39,12 @@ input.addEventListener('keydown', (event) => {
 // The formatting of a copied message shows where its links really go, and a text box would drop it.
 input.addEventListener('paste', (event) => {
   const incoming = { text: event.clipboardData?.getData('text/plain') ?? '', html: event.clipboardData?.getData('text/html') || undefined };
-  if (input.value || !incoming.html || read(incoming).kind !== 'links') return;
+  const holdsLink = /<a\s/i.test(incoming.html ?? '');
+  if (!incoming.html || (input.value && !holdsLink)) return;
+  const { kind } = read(incoming);
+  if (kind !== 'links' && kind !== 'too-long') return;
   event.preventDefault();
-  void open(incoming);
+  submit(incoming);
 });
 input.focus();
 

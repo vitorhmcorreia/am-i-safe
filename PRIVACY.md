@@ -11,8 +11,9 @@ anyone else until you press a scanner's button.
 VirusTotal, Google Safe Browsing and Norton Safe Web receive the whole link; the others receive only the site's name. From
 then on that company's own privacy policy applies. Some, VirusTotal among them, keep links and show them to others. If a link seems to
 hold an email address or a personal code, only the site's address is sent unless you untick that choice. The exception is a link
-whose site says nothing about it, such as a form on Google's site or a redirect: there the choice is offered but not ticked. A user name and
-password written into a link, or into another link inside it, are never sent.
+whose site says nothing about it, such as a form on Google's site or a redirect through a well-known one: there the choice is offered but not ticked. A user name and
+password written into a link are never sent. They are also removed from another link inside it, in every spelling we know of;
+an unusual one could be missed, so don't share a link that holds your password.
 
 **What stays on your device**
 

@@ -70,7 +70,7 @@ test('prices, dates, versions and missing spaces are not links', () => {
   assert.equal(link('open 93.184.216.34/a now').host, '93.184.216.34');
 });
 
-test('no link is dropped in silence, however it is written', () => {
+test('a link with capitals is listed, and a missing space is marked', () => {
   const bank = 'https://www.cgd.pt/';
   for (const [text, href] of [['Cgd-Reativar.Top/x', 'https://cgd-reativar.top/x'], ['Seguro-Conta.Info/login', 'https://seguro-conta.info/login'], ['Evilbank.Top', 'https://evilbank.top/']]) {
     const found = links(`A sua conta em www.cgd.pt foi suspensa. Reative em ${text}`);
@@ -79,6 +79,10 @@ test('no link is dropped in silence, however it is written', () => {
   }
   const found = links('A encomenda foi retida.Se nao pagar: https://ctt-entrega.top/x');
   assert.deepEqual(found.map((item) => [item.href, Boolean(item.doubtful)]), [['https://ctt-entrega.top/x', false], ['https://retida.se/', true]], 'a missing space is listed last, and marked');
+});
+
+test('a link written out properly once is never called doubtful', () => {
+  assert.deepEqual(links('Banco.Pt escreve. Entre em https://banco.pt/').map((item) => [item.href, item.explicit, Boolean(item.doubtful)]), [['https://banco.pt/', true, false]]);
 });
 
 test('says when a text was too long to read whole', () => {
@@ -116,7 +120,7 @@ test('counts invisible characters inside the link only', () => {
 
 test('survives very long and hostile input quickly', () => {
   const started = performance.now();
-  for (const text of ['a.'.repeat(200_000), 'https://' + 'a'.repeat(300_000), '('.repeat(50_000) + ')'.repeat(50_000), 'a-'.repeat(50_000) + '.com', 'x@'.repeat(50_000), ('a'.repeat(60) + '.').repeat(3000) + ' x']) readInput(text);
+  for (const text of ['a.'.repeat(200_000), 'https://' + 'a'.repeat(300_000), '('.repeat(50_000) + ')'.repeat(50_000), 'a-'.repeat(50_000) + '.com', 'x@'.repeat(50_000), `a@${'.'.repeat(190_000)}/`, ('a'.repeat(60) + '.').repeat(3000) + ' x']) readInput(text);
   const elapsed = performance.now() - started;
   assert.ok(elapsed < 300, `took ${Math.round(elapsed)} ms`);
 });
