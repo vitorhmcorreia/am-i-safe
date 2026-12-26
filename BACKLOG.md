@@ -4,7 +4,7 @@ Ideas, roughly in order of value. Nothing here is promised.
 
 ## Next
 - **Find links inside words, not only between spaces.** A link glued to something else is left out of a message without a word: `👉evil.top`, `•evil.top`, `evil.top—clique`,
-  `[Clique](evil.top/x)`, `evil.top(https://bank.pt)`, `https://bank.pt,evil.top/x`, `bank.pt@evil.top/login` in a sentence. Beside a real bank address, only the bank is shown. The reader needs one
+  a chat-style link (text in square brackets, address in round ones) without `https://`, `evil.top(https://bank.pt)`, `https://bank.pt,evil.top/x`, `bank.pt@evil.top/login` in a sentence. Beside a real bank address, only the bank is shown. The reader needs one
   rule for where an address starts and ends, and a way to say "something here looks like a link but couldn't be read". The same rule should decide when "retida.Se" or "suspensa.Com" is a missing space,
   and the report should carry that mark too, not only the list.
 - **Publish in the stores.** Chrome, Firefox and Edge: packages and [text](docs/STORE-LISTING.md) are ready, accounts are needed.
