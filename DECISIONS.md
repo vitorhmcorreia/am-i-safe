@@ -19,7 +19,7 @@ VirusTotal is the large button; three more are visible and three are behind "Mor
 **Considered:** opening a set together. Could return as an option.
 
 ## D4. No server, and no way for the pages to call one (2026-12-26)
-**Why:** the strongest privacy promise is one the browser enforces: `connect-src 'none'`. It also makes hosting free and leaves nothing to attack or maintain.
+**Why:** with no server there is nobody to send a link to. `connect-src 'none'` blocks background requests as a second layer (it can't block navigation; corrected 2026-12-26). It also makes hosting free and leaves nothing to attack or maintain.
 **Cost:** short links can't be expanded, since that needs a request. The app says so, and points to scanners that follow them.
 
 ## D5. One core and one interface for three products (2026-12-26)
@@ -47,7 +47,7 @@ If a link seems to hold an email address or a personal code, scanners get `https
 
 ## D10. A short, hand-made list of well-known names (2026-12-26)
 About 100 names often imitated, with their real addresses, including Portuguese banks, parcel services and public services.
-**Why:** a false alarm teaches people to ignore the app. A top-1000 list would flag many innocent neighbours. Everyday words such as "booking" are compared only as a whole name.
+**Why:** a false alarm teaches people to ignore the app. A top-1000 list would flag many innocent neighbours. Everyday words such as "booking" count only in some positions (see D21).
 **Cost:** imitations of other companies are described only by their letters and structure.
 
 ## D11. The extension asks for almost nothing (2026-12-26)
@@ -76,3 +76,24 @@ Releases of the app are signed locally, and CI builds an unsigned one.
 
 ## D17. The website is published only after its tests pass; the app and extension are released by hand (2026-12-26)
 **Why:** a broken page would mislead people straight away, so the tests stand in front of publishing. Releases need the signing key (D15) and a look at the scanners' pages, which robots are often refused.
+
+## D18. No link is picked out of a message for the person (2026-12-26)
+When a message holds several links, all are listed with where each goes and what stands out; the ones worth a look come first. The formatted version of a paste is read too.
+**Why:** an outside review of the first draft showed that scams mix the bank's real address with the fake one, and the first draft reported on whichever came first, or on the
+visible text of a disguised link. That gave a clean report about the wrong link, which is worse than no report.
+**Considered:** picking the most suspicious one. It would be a guess presented as an answer.
+
+## D19. Links stay out of page addresses and titles (2026-12-26)
+**Why:** the first draft used `#link=…` and removed it at once, believing that was enough. The browser's history file kept it, including password-reset codes.
+**Consequences:** the extension hands links over in a message; the website can't be opened with a link already filled in. Tab titles don't name the site.
+**Considered:** the history permission to delete the entry (far too much access for this).
+
+## D20. A site-only answer is not offered where it would mislead (2026-12-26)
+Refines D9. For forms and files on well-known sites, redirects and short links, the site-only choice starts unticked with a warning, and scanners that know only site names are left out.
+**Why:** "docs.google.com is clean" says nothing about a form somebody made there, but reads like an all-clear.
+**Cost:** a personal code in such a link is sent unless the person decides otherwise, after being told.
+
+## D21. "This is not X" only when characters were exchanged; hand-written lists for the rest (2026-12-26)
+**Why:** false statements about real companies are unfair to them and teach people to ignore the app. The first draft told visitors of a Dutch supermarket that it "is not apple.com", and
+called the UK tax office "free hosting" because it trusted the private half of the Public Suffix List.
+**Considered:** exempting every popular domain automatically. Popular lists contain fakes too, so exceptions are added by hand after a run over such a list.

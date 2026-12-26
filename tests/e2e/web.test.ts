@@ -14,11 +14,26 @@ after(async () => {
   await browser.close();
   server.close();
 });
-async function open(hash = '', options: BrowserContextOptions = {}): Promise<Page> {
+async function open(link = '', options: BrowserContextOptions = {}): Promise<Page> {
   const context = await browser.newContext({ locale: 'en-US', reducedMotion: 'reduce', ...options });
   const page = await context.newPage();
-  await page.goto(url + hash);
+  await page.goto(url);
+  if (link) await check(page, link);
   return page;
+}
+async function check(page: Page, link: string): Promise<void> {
+  await page.fill('#link', link);
+  await page.keyboard.press('Enter');
+}
+/** Pastes the way a browser does after copying from an email or a web page. */
+async function paste(page: Page, text: string, html: string): Promise<void> {
+  await page.focus('#link');
+  await page.evaluate(([text, html]) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text!);
+    data.setData('text/html', html!);
+    document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  }, [text, html]);
 }
 const facts = (page: Page) => page.locator('[data-fact]').evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.fact));
 
@@ -49,22 +64,22 @@ test('scanner buttons are plain links that open a new tab and tell the scanner n
 });
 
 test('a personal link is reduced to its site until the person decides otherwise', async () => {
-  const page = await open(`#link=${encodeURIComponent('https://evil.com/reset?token=abc123def')}`);
+  const page = await open('https://evil.com/reset?token=abc123def');
   const main = page.locator('[data-scanner=virustotal]');
   assert.doesNotMatch((await main.getAttribute('href'))!, /token/);
   await page.uncheck('#only-site');
   assert.match((await main.getAttribute('href'))!, /token/);
 });
 
-test('the link never stays in the address bar, and Back, Forward and reload work', async () => {
-  const page = await open(`#link=${encodeURIComponent(FAKE)}`);
+test('a checked link never enters the browser history, and Back, Forward and reload work', async () => {
+  const page = await open(FAKE);
   assert.equal(page.url(), url);
+  assert.doesNotMatch(await page.title(), /mazon/, 'titles are kept in the history too');
   await page.reload();
   assert.equal(await page.locator('.plate').count(), 1);
   await page.click('.again');
   assert.ok(await page.locator('#link').isVisible());
-  await page.fill('#link', 'https://example.com');
-  await page.keyboard.press('Enter');
+  await check(page, 'https://example.com');
   assert.match(await page.locator('.address').innerText(), /example\.com/);
   await page.goBack();
   assert.equal(await page.locator('.plate').count(), 0);
@@ -72,21 +87,54 @@ test('the link never stays in the address bar, and Back, Forward and reload work
   assert.match(await page.locator('.address').innerText(), /example\.com/);
 });
 
+test('a link in the address of the page is ignored, because it would stay in the history', async () => {
+  const page = await open();
+  await page.goto(`${url}#link=https%3A%2F%2Fevil.com`);
+  await page.reload();
+  assert.equal(await page.locator('.plate').count(), 0);
+});
+
 test('pasting a copied link reveals where it really points', async () => {
   const page = await open();
-  await page.focus('#link');
-  await page.evaluate(() => {
-    const data = new DataTransfer();
-    data.setData('text/plain', 'www.mybank.com');
-    data.setData('text/html', '<meta charset="utf-8"><a href="https://evil.com/login">www.mybank.com</a>');
-    document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-  });
+  await paste(page, 'www.mybank.com', '<meta charset="utf-8"><a href="https://evil.com/login">www.mybank.com</a>');
   assert.match(await page.locator('.address').innerText(), /evil\.com/);
   assert.deepEqual(await facts(page), ['text-mismatch']);
 });
 
+test('a disguised link inside a pasted message is found, not its decoy', async () => {
+  const page = await open();
+  await paste(page, 'entre em www.cgd.pt para confirmar', 'entre em <a href="https://evil.top/login">www.cgd.pt</a> para confirmar');
+  assert.match(await page.locator('.address').innerText(), /evil\.top/);
+  assert.deepEqual(await facts(page), ['text-mismatch']);
+  await page.click('.again');
+  await paste(page, 'Click here to confirm', '<p>Click <a href="https://evil.top/x">here</a> to confirm</p>');
+  assert.match(await page.locator('.address').innerText(), /evil\.top/);
+});
+
+test('several links are listed for the person to choose from', async () => {
+  const page = await open('A sua conta em www.cgd.pt foi suspensa. Pague 2.99 EUR em https://cgd-pt.evil.top/a');
+  assert.match(await page.locator('h1:visible').innerText(), /2 links/);
+  assert.deepEqual(await page.locator('.choice-site').allInnerTexts(), ['cgd-pt.evil.top', 'www.cgd.pt'], 'the one with something to look at comes first');
+  await page.locator('.choice-link').first().click();
+  assert.match(await page.locator('.address').innerText(), /evil\.top/);
+  await page.click('.to-list');
+  await page.locator('.choice-link').nth(1).click();
+  assert.match(await page.locator('.address').innerText(), /cgd\.pt/);
+  await page.goBack();
+  assert.equal(await page.locator('.choice-link').count(), 2);
+});
+
+test('a form on a well-known site is not vouched for by that site', async () => {
+  const page = await open('https://docs.google.com/forms/d/e/1FAIpQLSd0a1b2c3d4e5f6/viewform?token=abc123def');
+  assert.deepEqual(await page.locator('[data-scanner]').evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.scanner)), ['virustotal', 'google', 'norton']);
+  assert.ok(!(await page.isChecked('#only-site')));
+  assert.match((await page.locator('[data-scanner=google]').getAttribute('href'))!, /forms/);
+});
+
 test('hostile text is shown, never run', async () => {
-  const page = await open(`#link=${encodeURIComponent('https://evil.com/"><img src=x onerror=alert(1)>?next=https://"><script>alert(1)</script>.com')}&text=${encodeURIComponent('<b>x.com</b>')}`);
+  const page = await open();
+  await paste(page, 'x', `<img src=x onerror=alert(1)><a href='https://evil.com/"><img src=x onerror=alert(1)>?next=https://"><script>alert(1)</script>.com'>&lt;b&gt;x.com&lt;/b&gt;</a>`);
+  assert.equal(await page.locator('.plate').count(), 1);
   page.on('dialog', () => assert.fail('a script ran'));
   assert.equal(await page.locator('#checker img, #checker script, #checker b').count(), 0);
 });
@@ -111,13 +159,30 @@ test('Portuguese follows the browser and can be switched', async () => {
 
 test('fits narrow screens and large text', async () => {
   const long = `https://${'very-long-name-'.repeat(4)}x.${'sub.'.repeat(12)}example.com/${'path'.repeat(60)}`;
+  const message = `www.cgd.pt ${long} ${FAKE}`;
+  const tooWide: string[] = [];
   for (const width of [320, 390]) {
-    for (const hash of ['', `#link=${encodeURIComponent(FAKE)}`, `#link=${encodeURIComponent(long)}`]) {
-      const page = await open(hash, { viewport: { width, height: 700 } });
-      await page.addStyleTag({ content: 'html { font-size: 130% }' }).catch(() => {});
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      assert.ok(overflow <= 0, `${width}px ${hash.slice(0, 30)}: ${overflow}px too wide`);
+    for (const link of ['', FAKE, long, message, 'install.html']) {
+      const page = await open('', { viewport: { width, height: 700 } });
+      if (link === 'install.html') await page.goto(url + link);
+      else if (link) await check(page, link);
+      for (const size of [100, 130, 200]) {
+        const overflow = await page.evaluate((size) => {
+          document.documentElement.style.fontSize = `${size}%`;
+          return { pixels: document.documentElement.scrollWidth - innerWidth, font: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+        }, size);
+        assert.equal(overflow.font, 0.16 * size, 'the text size must really change');
+        if (overflow.pixels > 0) tooWide.push(`${width}px, text ${size}%, ${link.slice(0, 20) || 'home'}: ${overflow.pixels}px`);
+      }
       await page.context().close();
     }
   }
+  assert.deepEqual(tooWide, []);
+});
+
+test('the install page works in both languages', async () => {
+  const page = await open('', { locale: 'pt-PT' });
+  await page.locator('a[href="install.html#android"]').click();
+  assert.match(await page.locator('h1').innerText(), /Obter a aplicação/);
+  assert.match((await page.locator('.button-main').getAttribute('href'))!, /releases\/latest\/download\/am-i-safe-android\.apk$/);
 });

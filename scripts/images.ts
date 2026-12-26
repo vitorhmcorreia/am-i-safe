@@ -49,22 +49,26 @@ const FAKE = 'https://\u0430mazon.com/gift-card';
   await page.close();
 }
 
-async function screenshot(file: string, width: number, height: number, hash = '', phone = false): Promise<void> {
+async function screenshot(file: string, width: number, height: number, link = '', phone = false): Promise<void> {
   const context = await browser.newContext({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'reduce', hasTouch: phone, isMobile: phone, deviceScaleFactor: phone ? 2 : 1 });
   const page = await context.newPage();
-  await page.goto(url + hash);
+  await page.goto(url);
+  if (link) {
+    await page.fill('#link', link);
+    await page.keyboard.press('Enter');
+    await page.mouse.move(0, 0);
+  }
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(root, 'docs/images', file) });
   await context.close();
 }
-const check = (link: string) => `#link=${encodeURIComponent(link)}`;
 // 1280 × 800 is what both extension stores ask for.
 await Promise.all([
   screenshot('home.png', 1280, 800),
-  screenshot('report-lookalike.png', 1280, 800, check(FAKE)),
-  screenshot('report-borrowed-name.png', 1280, 800, check('https://amazon.com.account-verify.example/login')),
-  screenshot('phone-report.png', 390, 780, check(FAKE), true),
-  screenshot('phone-message.png', 390, 780, check('CTT: your parcel is waiting. Pay at https://ctt-entrega.example/pay?id=3'), true),
+  screenshot('report-lookalike.png', 1280, 800, FAKE),
+  screenshot('report-borrowed-name.png', 1280, 800, 'https://amazon.com.account-verify.example/login'),
+  screenshot('phone-report.png', 390, 780, FAKE, true),
+  screenshot('phone-message.png', 390, 780, 'Your account at www.cgd.pt is suspended. Pay 2.99 EUR at https://cgd-pt.account-check.example/pay?id=3', true),
 ]);
 await browser.close();
 server.close();

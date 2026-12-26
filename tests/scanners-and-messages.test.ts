@@ -47,10 +47,12 @@ test('every language has the same messages and placeholders', () => {
   }
 });
 
-test('never gives a verdict', () => {
-  for (const [key, text] of Object.entries(MESSAGES.en)) {
-    if (key === 'app.name' || key === 'ext.name' || key === 'android.share') continue;
-    assert.doesNotMatch(text, /\b(?:is|are) (?:not )?(?:safe|unsafe|dangerous|malicious)\b/i, key);
+test('never gives a verdict, in any language', () => {
+  const verdict = { en: /\b(?:is|are|looks?) (?:not |un)?(?:safe|dangerous|malicious|trustworthy)\b/i, pt: /\b(?:é|são|está|parece) (?:um site )?(?:não )?(?:segur[oa]|perigos[oa]|malicios[oa]|fiável)s?\b/i };
+  for (const [language, messages] of Object.entries(MESSAGES)) {
+    for (const [key, text] of Object.entries(messages)) {
+      if (!['app.name', 'ext.name', 'android.share'].includes(key)) assert.doesNotMatch(text, verdict[language as 'en' | 'pt'], `${language}: ${key}`);
+    }
   }
 });
 

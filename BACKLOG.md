@@ -12,6 +12,7 @@ Ideas, roughly in order of value. Nothing here is promised.
 - Recognise more wrappers: Proofpoint v1/v2, Mimecast, Barracuda, base64-encoded destinations.
 - Read a link from a QR code, from a picture or the phone's camera. Fake parking and parcel codes are common.
 - Mention well-known names found in the path (`evil.com/amazon.com/login`).
+- Rerun the comparison with popular domains before each release, as a script.
 - More names from other countries, contributed with their real addresses.
 - Explain hosting on `ipfs`, `translate.goog` and other look-through services.
 
@@ -28,6 +29,7 @@ Ideas, roughly in order of value. Nothing here is promised.
 ## Android
 - "Open with": let a link go to its own app (maps, video) as well as to the browser.
 - Test on an emulator in CI.
+- Ignore touches while another app draws over this one. Android 12 and later already do; on older versions it would also block people who use a screen dimmer.
 - A quick settings tile that checks what was copied.
 
 ## Engineering

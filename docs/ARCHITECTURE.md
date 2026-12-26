@@ -13,7 +13,7 @@ flowchart LR
   core[Core<br>src/core]
   text[Languages<br>src/i18n]
   scan[(Scanner's website)]
-  web & ext & app -->|"#link=…"| ui
+  web & ext & app -->|a link or a message| ui
   ui --> core
   ui --> text
   ui -.->|only when a button is pressed| scan
@@ -29,10 +29,11 @@ flowchart LR
 
 ## What happens to a link
 
-1. **In.** `readInput` accepts a link, a bare address, or a whole message; removes invisible characters (and counts them); undoes
-   `hxxp` and `[.]`; and explains input that isn't a web link.
+1. **In.** `src/ui/html.ts` reads the formatted version of a paste when there is one, because only that holds the real destination behind a
+   link's text. `readInput` (`src/core/read.ts`) reads plain text: it finds every link, ignores prices, dates and missing spaces, undoes `hxxp` and `[.]`,
+   and explains input that isn't a web link. With several links the person chooses from a list; none is picked for them.
 2. **Parse.** The platform's own `URL` parser decides where the link goes. `tldts` finds the *site*: the part someone had to
-   register, such as `evil.co.uk`.
+   register, such as `evil.co.uk`. `src/core/hosting.ts` lists the services where anyone can have an address, such as `github.io`.
 3. **Observe.** `observe` returns facts as `{ id, level, params }`. `look` means "often used to mislead"; `note` means "helps in reading the
    address". There is no score, and no level means safe or unsafe.
 4. **Show.** `renderReport` turns each fact into a sentence. Every value from the link goes in as a text node.
@@ -42,15 +43,25 @@ flowchart LR
 
 - `src/core/lookalikes.json` is made from Unicode's official list by `npm run lookalikes`: only characters that are allowed in domain names
   *and* can pass for a–z or 0–9. A short list of near-misses used in real fakes is added in the script.
-- A name is misleading when it mixes alphabets, or when all its letters can pass for plain ones. `правда.рф` and `münchen.de` are ordinary names and are described as such.
-- `readsAs` turns the name into what it looks like. That is compared with well-known names in `src/core/brands.ts`, after also
-  blurring `0/o`, `1/l`, `rn/m` and similar.
-- `brands.ts` only supports "this is **not** amazon.com". It never makes an address trustworthy.
+- A word is misleading when it mixes alphabets, or when all its letters can pass for plain ones and the ending isn't in that alphabet too. `правда.рф`, `кот.рф` and
+  `münchen.de` are ordinary names and are described as such.
+- `src/core/imitation.ts` compares the name with well-known ones (`brands.ts`), strongest statement first: the same to the eye (`аmazon`, `paypa1`), a
+  complete address in front (`booking.com-confirm.top`), the name among other words (`ctt-entrega`), a typing mistake away, the same with another ending. Only the
+  first may say "this is **not** amazon.com".
+- Names that are everyday words (`word`: Apple, Booking, NOS) count only beside a word that scams add, such as *login* or *entrega*.
+- None of this makes an address trustworthy. `tests/real-and-fake.test.ts` holds both kinds of mistake: fakes that must be noticed, real sites that must be left alone.
+  On 2026-12-26 the rules were also run over the 50,000 most popular domains of the [Tranco list](https://tranco-list.eu/list/ZZ79G/): about 0.2% got a "look closely"
+  about their name, nearly all because they do contain a well-known one.
 
 ## Passing a link between pages
 
-The extension and the Android app open the page with `#link=…`. Browsers never send what follows `#` to a server. The page reads it and
-removes it from the address bar at once. The link is then kept only in that tab's history state, so Back and reload work.
+A link must not end up in a page address: browsers write addresses to their history at once, and replacing the address afterwards doesn't remove the first entry.
+
+- *Extension:* the report page is opened with a random number, which it trades for the link with the background script, once (`src/extension/handover.ts`).
+- *Android app:* after `#link=` and `&html=`. The web view belongs to the app and keeps no history on disk.
+- *Website:* takes nothing from its address.
+
+What is on screen is kept in the tab's history *state*, so Back and reload work. The page title never names the link, because titles are kept in the history too.
 
 ## The Android app
 
@@ -69,10 +80,13 @@ The link is hostile input. What limits it:
 | Risk | Protection |
 |---|---|
 | Script hidden in a link | No `innerHTML` anywhere; content security policy allows only packed scripts |
-| The page leaking a link | `connect-src 'none'`; no referrer; the tests fail if any request leaves the page |
+| The page leaking a link | The code makes no requests, and the tests fail if one leaves the page. `connect-src 'none'` and no referrer are a second layer, not a wall: a policy can't stop a page from navigating away |
+| The link staying in the browser history | See above; a test reads Chromium's own history file |
+| An address that makes the app hold back the scanners | Only a real private address does; `10.evil.com` is an ordinary name |
+| A clean answer about Google vouching for a form made on Google | For such links only scanners that take the whole link are offered |
 | Opening the link by accident | It is never rendered as a clickable link on the website or in the extension |
 | Address parsed differently from the browser | The browser's own parser is used |
-| Text direction or odd characters disguising a sentence | Values are isolated in `<bdi>`, and invisible characters are removed first |
+| Text direction or odd characters disguising a sentence | Values are isolated in `<bdi>`; invisible characters are removed, or shown as □ when they were encoded in the link |
 | A link choosing another scanner's address | Encoded into fixed templates, tested with hostile links |
 | Very long input freezing the page | Input is capped, and matching time is tested |
 | A compromised build dependency | Lockfile, install scripts off in CI, actions pinned by commit, read-only tokens |
@@ -84,7 +98,7 @@ and nothing from them ships. `npm audit --omit=dev` is clean.
 
 | Command | Covers |
 |---|---|
-| `npm test` | Core, languages (same keys and placeholders, no verdict words), old-device guard |
+| `npm test` | Core, languages (same keys and placeholders, no verdict words in either), old-device guard |
 | `npm run test:e2e` | Website and extension in Chromium; extension in a real Firefox when installed |
 | `npm run test:device` | The app on a phone or emulator |
 | `npm run check:scanners` | Whether scanners still accept our addresses (run by hand) |
@@ -92,5 +106,5 @@ and nothing from them ships. `npm audit --omit=dev` is clean.
 ## Common changes
 
 - **Add a scanner:** an entry in `src/core/scanners.ts`, a `scan.about.<id>` sentence in each language, and a row in [SCANNERS.md](SCANNERS.md) saying what you saw.
-- **Add a well-known name:** `src/core/brands.ts`, with every address the company really uses. Mark everyday words with `word`.
+- **Add a well-known name:** `src/core/brands.ts`, with every address the company really uses. Mark everyday words with `word`, and add cases to `tests/real-and-fake.test.ts`.
 - **Add a language:** copy `src/i18n/en.ts`, translate it, register it in `src/i18n/index.ts` and `savedLanguage` in `src/ui/checker.ts`, and add `android/app/src/main/res/values-<code>`. The tests say what is missing.

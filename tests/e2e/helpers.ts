@@ -1,7 +1,8 @@
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { createServer, type Server } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 
@@ -41,7 +42,7 @@ export function watch(page: Page, own: string): { outside: string[]; errors: str
   return seen;
 }
 
-export async function launchWithExtension(): Promise<{ context: BrowserContext; id: string; close: () => Promise<void> }> {
+export async function launchWithExtension(): Promise<{ context: BrowserContext; id: string; close: () => Promise<void>; historyMentions: (text: string) => Promise<string[]> }> {
   const profile = mkdtempSync(join(tmpdir(), 'amisafe-'));
   const folder = join(DIST, 'extension-chrome');
   const context = await chromium.launchPersistentContext(profile, { channel: 'chromium', args: [`--disable-extensions-except=${folder}`, `--load-extension=${folder}`] });
@@ -49,6 +50,25 @@ export async function launchWithExtension(): Promise<{ context: BrowserContext; 
   return {
     context,
     id: new URL(worker.url()).host,
+    /** Reads the browser's own history file. The control visit proves that the file was already written. */
+    historyMentions: async (text) => {
+      const page = await context.newPage();
+      const { url, server } = await serve('web');
+      await page.goto(`${url}?control-visit`);
+      const copy = join(profile, 'history-copy');
+      for (let attempt = 0; attempt < 40; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        copyFileSync(join(profile, 'Default/History'), copy);
+        const database = new DatabaseSync(copy);
+        const visits = (database.prepare('select url, title from urls').all() as { url: string; title: string }[]).map((row) => `${row.url} ${row.title}`);
+        database.close();
+        if (!visits.some((visit) => visit.includes('control-visit'))) continue;
+        server.close();
+        await page.close();
+        return visits.filter((visit) => visit.includes(text));
+      }
+      throw new Error('The browser never wrote its history file');
+    },
     close: async () => {
       await context.close();
       rmSync(profile, { recursive: true, force: true });

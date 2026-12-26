@@ -33,10 +33,10 @@ async function shared(target: string): Promise<void> {
 
 async function web(): Promise<void> {
   await shared('web');
-  await bundle([from('web/main.ts'), from('web/site.css'), from('ui/styles.css')], to('web'), MODERN);
+  await bundle([from('web/main.ts'), from('web/install.ts'), from('web/site.css'), from('ui/styles.css')], to('web'), MODERN);
   // Entry points come from two folders, so esbuild mirrors them; the page expects one flat folder.
-  await flatten('web', ['web/main.js', 'web/site.css', 'ui/styles.css']);
-  for (const file of ['index.html', 'icon.svg', 'social.png']) await cp(from('web', file), to('web', file));
+  await flatten('web', ['web/main.js', 'web/install.js', 'web/site.css', 'ui/styles.css']);
+  for (const file of ['index.html', 'install.html', 'icon.svg', 'social.png']) await cp(from('web', file), to('web', file));
   await cp(from('icons/icon-192.png'), to('web/icon-192.png'));
 }
 

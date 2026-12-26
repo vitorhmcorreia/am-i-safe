@@ -7,6 +7,7 @@ import { Checker } from '../ui/checker.ts';
 const canBecomeDefault = new URLSearchParams(location.search).get('offer') === '1';
 
 new Checker(document.getElementById('checker')!, {
+  fromAddress: true,
   pasteWith: 'amisafe://paste',
   openWith: (href) => `amisafe://open?link=${encodeURIComponent(href)}`,
 }).t.page();

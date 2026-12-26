@@ -25,7 +25,7 @@ Ready to paste into the Chrome, Firefox and Edge stores. Screenshots (1280 × 80
 
 ## Português
 
-**Resumo:** Clique num link com o botão direito, veja para onde vai e consulte o VirusTotal e outros serviços. Decide você.
+**Resumo:** Clique num link com o botão direito, veja para onde vai e consulte o VirusTotal e outros serviços. A decisão é sua.
 
 > Há links que mentem. аmazon.com pode estar escrito com uma letra cirílica. amazon.com.evil.ru pertence a evil.ru. O texto pode indicar um site e o link abrir outro.
 >

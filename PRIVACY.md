@@ -10,13 +10,16 @@ anyone else until you press a scanner's button.
 **What a scanner receives.** Pressing a button opens that company's page in your browser with the link filled in.
 VirusTotal, Google Safe Browsing and Norton Safe Web receive the whole link; the others receive only the site's name. From
 then on that company's own privacy policy applies. Some, VirusTotal among them, keep links and show them to others. If a link seems to
-hold an email address or a personal code, only the site's address is sent unless you untick that choice. A user name and
+hold an email address or a personal code, only the site's address is sent unless you untick that choice. The exception is a link
+whose site says nothing about it, such as a form on Google's site or a redirect: there the choice is offered but not ticked. A user name and
 password written into a link are never sent.
 
 **What stays on your device**
 
 - Your language choice (website).
-- The link on screen, in the browser's own history for that tab, so that Back and reload work.
+- The link on screen, held by the browser together with the open tab so that Back and reload work. Browsers that reopen your tabs after a
+  restart keep it for that. It is not written to the list of pages you visited.
+- When you press a scanner's button, the scanner's page, whose address contains the link, enters your browser's history like any other page.
 - Which browser you normally use (Android app).
 
 **Permissions**

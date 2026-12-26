@@ -66,7 +66,7 @@ a { color: var(--action); text-underline-offset: 0.18em; }
 .quiet { color: var(--ink-soft); font-size: 0.9375rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .value { font-weight: 650; overflow-wrap: anywhere; word-break: break-word; }
-.value-short { white-space: nowrap; }
+.value-short { display: inline-block; max-width: 100%; }
 .icon { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 .column { width: 100%; max-width: 44rem; margin: 0 auto; padding-left: 1.25rem; padding-right: 1.25rem; }
@@ -85,7 +85,7 @@ a { color: var(--action); text-underline-offset: 0.18em; }
 .button-small { min-height: 2.75rem; margin-top: 0.75rem; }
 
 /* Form */
-.checker { display: grid; grid-gap: 0.6rem; }
+.checker { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 0.6rem; }
 .checker label { font-weight: 650; }
 .checker textarea {
   width: 100%; min-height: 4.25rem; padding: 0.8rem 0.9rem; resize: vertical;
@@ -94,7 +94,7 @@ a { color: var(--action); text-underline-offset: 0.18em; }
 }
 .checker textarea::placeholder { color: var(--ink-soft); }
 .checker textarea[aria-invalid] { border-color: var(--error); }
-.checker-actions { display: grid; grid-template-columns: 1fr auto; grid-gap: 0.6rem; }
+.checker-actions { display: grid; grid-template-columns: 1fr auto; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); grid-gap: 0.6rem; }
 .error { color: var(--error); font-weight: 650; }
 .error:empty { display: none; }
 
@@ -107,7 +107,9 @@ a { color: var(--action); text-underline-offset: 0.18em; }
 /* Report */
 .report { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 2.25rem; padding-top: 0.5rem; }
 .report h2 { margin-bottom: 0.9rem; }
+.to-list { justify-self: start; margin-bottom: -1.25rem; }
 .plate { padding: 1.25rem; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--card); }
+.plate-look { box-shadow: 0 0 0 4px var(--marker); }
 .plate > * + * { margin-top: 0.75rem; }
 .report .plate-title { margin: 0; font-size: 1rem; font-weight: 650; color: var(--ink-soft); }
 .report .plate-warning { margin: 0; font-size: 1.25rem; }
@@ -124,9 +126,15 @@ details[open] summary::after { transform: rotate(225deg); margin-top: 0.3em; }
 .plate details[open] { margin-bottom: 0; }
 .full { padding: 0.75rem; background: var(--paper); border-radius: 6px; word-break: break-all; font-size: 0.9375rem; max-height: 14rem; overflow: auto; }
 
-.others ul { display: grid; grid-gap: 0.5rem; margin-top: 0.5rem; justify-items: start; }
-.chip { min-height: 2.75rem; max-width: 100%; padding: 0.4rem 0.9rem; border: 1.5px solid var(--line); border-radius: 1.4rem; background: transparent; color: var(--action); font: inherit; font-weight: 650; cursor: pointer; word-break: break-all; text-align: left; }
-.chip:hover { border-color: var(--action); }
+.choice h1 { font-size: 1.5rem; margin-bottom: 0.4rem; }
+.choice ul { display: grid; grid-gap: 0.75rem; }
+.choice { grid-gap: 1.25rem; }
+.choice-link { display: grid; grid-gap: 0.3rem; width: 100%; padding: 1rem 1.1rem; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.choice-link:hover { border-color: var(--action); }
+.choice-look { border-color: var(--ink); box-shadow: 0 0 0 4px var(--marker); }
+.choice-site { font-size: 1.25rem; font-weight: 750; color: var(--action); overflow-wrap: break-word; overflow-wrap: anywhere; word-break: break-word; }
+.choice-fact { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-gap: 0.5rem; }
+.choice-fact > span:only-child { grid-column: 1 / -1; color: var(--ink-soft); }
 
 .facts > ul { display: grid; grid-gap: 0.75rem; }
 .fact { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-gap: 0.8rem; padding: 1rem 1.1rem; border-radius: var(--radius); }
@@ -148,8 +156,9 @@ details[open] summary::after { transform: rotate(225deg); margin-top: 0.3em; }
 .scanner-name .icon { width: 1em; height: 1em; margin-left: 0.4em; vertical-align: -0.1em; }
 .scanner-about { font-size: 0.875rem; font-weight: 400; line-height: 1.35; }
 .scanner .scanner-about { color: var(--ink-soft); }
-.scanner-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); grid-gap: 0.6rem; margin-top: 0.6rem; }
+.scanner-row { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); grid-gap: 0.6rem; margin-top: 0.6rem; }
 .scan > .quiet { margin-top: 0.6rem; }
+.scan-note { margin-bottom: 0.9rem; }
 .personal { padding: 1rem 1.1rem; margin-bottom: 0.9rem; border: 1.5px dashed var(--ink-soft); border-radius: var(--radius); }
 .personal label { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-gap: 0.7rem; margin-top: 0.7rem; cursor: pointer; }
 .personal label .quiet { display: block; }

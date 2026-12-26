@@ -22,6 +22,9 @@
         android:theme="@style/App"
         tools:targetApi="33">
 
+        <!-- The system's web view may otherwise report usage to Google on phones that allow it. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"

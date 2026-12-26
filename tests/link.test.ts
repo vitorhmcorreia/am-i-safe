@@ -1,12 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readInput, siteOnly, type Link } from '../src/core/link.ts';
-
-function link(input: string): Link {
-  const result = readInput(input);
-  assert.equal(result.kind, 'link', `${input} → ${result.kind}`);
-  return (result as { link: Link }).link;
-}
+import { siteOnly } from '../src/core/link.ts';
+import { MAX_LINKS, readInput } from '../src/core/read.ts';
+import { link, links } from './helpers.ts';
 
 test('finds the site that really owns the address', () => {
   const cases: [string, string | null][] = [
@@ -49,10 +45,36 @@ test('accepts what people really paste', () => {
   assert.equal(link('Go to https://evil.com/a\nnow').href, 'https://evil.com/a');
 });
 
-test('lists every link in a message', () => {
-  const result = readInput('First https://a-site.com then b-site.com/x and https://a-site.com again');
-  assert.equal(result.kind, 'link');
-  assert.deepEqual((result as { others: string[] }).others, ['https://b-site.com/x']);
+test('lists every link in a message, written-out ones first', () => {
+  const cases: [string, string[]][] = [
+    ['First https://a-site.com then b-site.com/x and https://a-site.com again', ['https://a-site.com/', 'https://b-site.com/x']],
+    ['A sua conta em www.cgd.pt foi suspensa. Reative em https://cgd-pt.evil.top/a', ['https://cgd-pt.evil.top/a', 'https://www.cgd.pt/']],
+    ['https://a.com,https://b.com', ['https://a.com/', 'https://b.com/']],
+    ['[https://amazon.com](https://evil.com/x)', ['https://evil.com/x']],
+  ];
+  for (const [input, expected] of cases) assert.deepEqual(links(input).map((item) => item.href), expected, input);
+  assert.equal(links('[https://amazon.com](https://evil.com/x)')[0]!.text, 'https://amazon.com');
+});
+
+test('says how many links were left out', () => {
+  const result = readInput(Array.from({ length: MAX_LINKS + 3 }, (_, index) => `https://site${index}.com`).join(' '));
+  assert.ok(result.kind === 'links' && result.links.length === MAX_LINKS && result.leftOut === 3);
+});
+
+test('prices, dates, versions and missing spaces are not links', () => {
+  const only = 'https://ctt-entrega.top/x';
+  for (const text of ['CTT: Pague a taxa de 2.99 EUR em', 'Ate 26.12.2026 pague 1.250 EUR em', 'Versao 1.2.3 em', 'A encomenda foi retida.Se nao pagar:', 'Obrigado.De nada']) {
+    assert.deepEqual(links(`${text} ${only}`).map((item) => item.href), [only], text);
+  }
+  for (const text of ['2.99', '26.12.2026', 'pague 24.99 hoje', 'obrigado.De nada', 'evil,com']) assert.equal(readInput(text).kind, 'not-a-link', text);
+  assert.equal(link('open 93.184.216.34/a now').host, '93.184.216.34');
+});
+
+test('sees through chat formatting', () => {
+  for (const text of ['*https://evil.com*', '_https://evil.com_', '~https://evil.com~', 'https://evil.com…', '*evil.com*', 'Olá,evil.com', 'CTT:https://evil.com', '|https://evil.com|', '\u26a0\ufe0f CTT: https://evil.com']) {
+    assert.equal(link(text).href, 'https://evil.com/', text);
+  }
+  assert.equal(link('https://evil.com/a_').href, 'https://evil.com/a_', 'an underscore that belongs to the link stays');
 });
 
 test('explains input that is not a web link', () => {
@@ -68,10 +90,11 @@ test('explains input that is not a web link', () => {
   assert.equal(readInput('https://').kind, 'not-a-link');
 });
 
-test('counts and removes characters nobody can see', () => {
-  const dirty = link('https://exa\u200bmple.com/\u202egpj.exe');
-  assert.equal(dirty.hiddenCharacters, 2);
-  assert.equal(dirty.host, 'example.com');
+test('counts invisible characters inside the link only', () => {
+  const [dirty] = links('https://exa\u200bmple.com/\u202egpj.exe');
+  assert.equal(dirty!.hidden, 2);
+  assert.equal(dirty!.href, 'https://example.com/gpj.exe');
+  for (const text of ['\u2764\ufe0f olha isto https://example.com', '\u200ehttps://example.com\u200e']) assert.ok(!links(text)[0]!.hidden, text);
 });
 
 test('survives very long and hostile input quickly', () => {

@@ -120,6 +120,14 @@ test('a shared message is searched for its link', async () => {
   assert.match(await view.text('.address'), /^example\.com$/);
 });
 
+test('a shared message with formatting shows where its link really goes', async () => {
+  const html = '<p>Go to <a href="https://example.com/login">www.mybank.com</a> now</p>';
+  start(`-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Go to www.mybank.com now' --es android.intent.extra.HTML_TEXT '${html}' -n ${ACTIVITY}.MainActivity`);
+  const view = await page('.plate');
+  assert.match(await view.text('.address'), /^example\.com$/);
+  assert.ok(await view.run<boolean>(`Boolean(document.querySelector('[data-fact=text-mismatch]'))`));
+});
+
 test('an opened lookalike link is exposed', async () => {
   start(`-a android.intent.action.VIEW -d '${FAKE}' -n ${ACTIVITY}.OpenLink`);
   const view = await page('.plate');

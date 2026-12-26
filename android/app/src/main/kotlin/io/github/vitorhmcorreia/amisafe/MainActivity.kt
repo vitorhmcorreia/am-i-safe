@@ -51,7 +51,7 @@ class MainActivity : Activity() {
         page = view
         frame.addView(view)
         setUp(view)
-        if (savedInstanceState == null || view.restoreState(savedInstanceState) == null) show(linkFrom(intent))
+        if (savedInstanceState == null || view.restoreState(savedInstanceState) == null) show(linkFrom(intent), intent.htmlText())
     }
 
     private fun setUp(view: WebView) {
@@ -68,11 +68,16 @@ class MainActivity : Activity() {
     }
 
     /** Everything after `#` stays inside the page, exactly as on the website. */
-    private fun show(text: String?) {
+    private fun show(text: String?, html: String? = null) {
         val offer = if (browsers.canBecomeDefault() && !browsers.isDefault()) "1" else "0"
-        val link = if (text.isNullOrBlank()) "" else "#link=" + Uri.encode(text.take(MAX_TEXT))
+        val link = if (text.isNullOrBlank()) "" else "#link=" + Uri.encode(text.take(MAX_TEXT)) + formatting(html)
         page?.loadUrl("$PAGE?offer=$offer$link")
     }
+
+    /** A copied or shared message keeps the real destination of its links only in its formatted version. */
+    private fun formatting(html: String?): String = if (html == null || html.length > MAX_HTML) "" else "&html=" + Uri.encode(html)
+
+    private fun Intent.htmlText(): String? = if (action == Intent.ACTION_SEND) getStringExtra(Intent.EXTRA_HTML_TEXT) else null
 
     @SuppressLint("InlinedApi") // A plain text constant; Android 5 simply never sends it.
     private fun linkFrom(intent: Intent?): String? = when (intent?.action) {
@@ -84,7 +89,7 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        linkFrom(intent)?.let(::show)
+        linkFrom(intent)?.let { show(it, intent.htmlText()) }
     }
 
     override fun onResume() {
@@ -166,8 +171,9 @@ class MainActivity : Activity() {
 
     private fun paste() {
         val clip = (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
-        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
-        if (text.isNullOrBlank()) Toast.makeText(this, R.string.nothing_copied, Toast.LENGTH_SHORT).show() else show(text)
+        val item = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)
+        val text = item?.coerceToText(this)?.toString()
+        if (text.isNullOrBlank()) Toast.makeText(this, R.string.nothing_copied, Toast.LENGTH_SHORT).show() else show(text, item?.htmlText)
     }
 
     private fun packedFile(url: Uri): WebResourceResponse? {
@@ -199,6 +205,7 @@ class MainActivity : Activity() {
         const val PAGE = "https://$PAGE_HOST/index.html"
         const val ACTIONS = "amisafe"
         const val MAX_TEXT = 20_000
+        const val MAX_HTML = 200_000
         val TYPES = mapOf("html" to "text/html", "js" to "text/javascript", "css" to "text/css", "woff2" to "font/woff2")
     }
 }

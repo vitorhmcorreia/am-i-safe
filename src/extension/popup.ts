@@ -1,8 +1,9 @@
-import { readInput } from '../core/link.ts';
 import { pickLanguage } from '../i18n/index.ts';
 import { savedLanguage } from '../ui/checker.ts';
 import { Translator } from '../ui/dom.ts';
+import { read, type Incoming } from '../ui/html.ts';
 import { errorText } from '../ui/report.ts';
+import { openReport } from './handover.ts';
 
 const api: typeof chrome = (globalThis as { browser?: typeof chrome }).browser ?? chrome;
 const t = new Translator(savedLanguage() ?? pickLanguage(navigator.languages));
@@ -12,14 +13,14 @@ const input = document.querySelector<HTMLTextAreaElement>('#link')!;
 const error = document.getElementById('error')!;
 const pageButton = document.getElementById('page')!;
 
-async function open(link: string): Promise<void> {
-  await api.tabs.create({ url: api.runtime.getURL(`check.html#${new URLSearchParams({ link })}`) });
+async function open(incoming: Incoming): Promise<void> {
+  await openReport(incoming);
   close();
 }
 
-function submit(): void {
-  const result = readInput(input.value);
-  if (result.kind === 'link') void open(input.value);
+function submit(incoming: Incoming): void {
+  const result = read(incoming);
+  if (result.kind === 'links') void open(incoming);
   else {
     error.textContent = errorText(result, t);
     input.focus();
@@ -28,12 +29,19 @@ function submit(): void {
 
 document.getElementById('form')!.addEventListener('submit', (event) => {
   event.preventDefault();
-  submit();
+  submit({ text: input.value });
 });
 input.addEventListener('keydown', (event) => {
   if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
   event.preventDefault();
-  submit();
+  submit({ text: input.value });
+});
+// The formatting of a copied message shows where its links really go, and a text box would drop it.
+input.addEventListener('paste', (event) => {
+  const incoming = { text: event.clipboardData?.getData('text/plain') ?? '', html: event.clipboardData?.getData('text/html') || undefined };
+  if (input.value || !incoming.html || read(incoming).kind !== 'links') return;
+  event.preventDefault();
+  void open(incoming);
 });
 input.focus();
 
@@ -41,5 +49,5 @@ input.focus();
 void api.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
   if (!tab?.url || !/^https?:/.test(tab.url)) return;
   pageButton.hidden = false;
-  pageButton.addEventListener('click', () => void open(tab.url!));
+  pageButton.addEventListener('click', () => void open({ text: tab.url! }));
 });

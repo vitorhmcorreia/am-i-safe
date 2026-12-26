@@ -4,7 +4,7 @@
 
 **See where a link really goes before you open it. Then ask reputable scanners about it. You decide.**
 
-**[Open the website](https://vitorhmcorreia.github.io/am-i-safe/)** · [Get the browser extension](docs/INSTALL.md#browser-extension) · [Get the Android app](docs/INSTALL.md#android-app)
+**[Open the website](https://vitorhmcorreia.github.io/am-i-safe/)** · [Get the browser extension or the Android app](https://vitorhmcorreia.github.io/am-i-safe/install.html)
 
 ![A fake amazon.com, with its Cyrillic first letter highlighted](docs/images/report-lookalike.png)
 
@@ -21,9 +21,9 @@ It never says "safe" or "unsafe". It shows facts and where to ask; the decision 
 
 | | What it adds |
 |---|---|
-| **Website** | Paste a link or the whole message. Pasting a link copied from an email reveals a destination that differs from its text. |
+| **Website** | Paste a link or the whole message. Every link in it is listed, and one copied from an email shows its real destination even when its text names another site. |
 | **Extension** (Chrome, Edge, Brave, Firefox) | Right-click a link and choose "Check this link". No access to the pages you visit. |
-| **Android app** (5.0 and later) | Share a link to it, or make it the default browser so every link stops there first. It has no internet permission. |
+| **Android app** (5.0 and later) | Share a link to it, or make it the default browser so most links stop there first ([exceptions](docs/INSTALL.md#android-app)). It has no internet permission. |
 
 In English and European Portuguese.
 

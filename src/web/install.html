@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Get the app or the extension · Am I Safe?</title>
+  <meta name="description" content="Install Am I Safe? on an Android phone or in your browser.">
+  <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2b" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="install.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="32" height="32"><span data-t="app.name">Am I Safe?</span></a>
+    <div id="languages" class="languages" role="group" data-t-label="web.language"></div>
+  </header>
+
+  <main class="column install">
+    <h1 data-t="get.title">Get the app or the extension</h1>
+    <section id="android" aria-labelledby="android-title">
+      <h2 data-t="web.get.android.title" id="android-title">Android app</h2>
+      <p data-t="web.get.android.text">Share a link from any app, or have most links you tap stop here before they open. The app has no internet permission.</p>
+      <p data-t="get.android.about" class="quiet">For Android 5 or later. It isn’t in the Play Store, so you install it from a file.</p>
+      <a data-t="get.android.download" class="button button-main" href="https://github.com/vitorhmcorreia/am-i-safe/releases/latest/download/am-i-safe-android.apk">Download for Android</a>
+      <ol class="steps">
+        <li><p data-t="get.android.1">On your phone, press the button above and open the downloaded file.</p></li>
+        <li><p data-t="get.android.2">Android asks whether your browser may install apps. Allow it, then press Install.</p></li>
+        <li><p data-t="get.android.3">Afterwards, take that permission away again in the phone’s settings.</p></li>
+      </ol>
+      <p data-t="get.android.samsung">If a Samsung phone refuses, turn Auto Blocker off while you install (Settings, Security and privacy) and turn it back on right after.</p>
+      <p data-t="get.android.careful" class="quiet">Installing files from the internet is a risk in general. Do it only if you trust this project; the website does the same checks.</p>
+    </section>
+    <section id="extension" aria-labelledby="extension-title">
+      <h2 data-t="web.get.extension.title" id="extension-title">Browser extension</h2>
+      <p data-t="web.get.extension.text">Right-click any link and choose “Check this link”. For Chrome, Edge, Brave and Firefox.</p>
+      <p data-t="get.extension.about">It isn’t in the browser stores yet. Until then, installing it by hand takes a few technical steps, explained in English.</p>
+      <a data-t="get.extension.link" href="https://github.com/vitorhmcorreia/am-i-safe/blob/main/docs/INSTALL.md#browser-extension">How to install it by hand</a>
+    </section>
+    <p><a data-t="get.back" href="./">Back to the link checker</a></p>
+  </main>
+</body>
+</html>

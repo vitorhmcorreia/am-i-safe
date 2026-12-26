@@ -40,19 +40,3 @@ export function readsAs(name: string): string | null {
   }
   return result;
 }
-
-/**
- * Collapses plain letters that are also easy to confuse (0/o, 1/l/i, rn/m, vv/w), so that
- * `paypa1`, `rnicrosoft` and `g00gle` compare equal to the real names.
- */
-export function blur(name: string): string {
-  return name
-    .replace(/rn/g, 'm')
-    .replace(/vv/g, 'w')
-    .replace(/cl/g, 'd')
-    .replace(/[1|i]/g, 'l')
-    .replace(/0/g, 'o')
-    .replace(/5/g, 's')
-    .replace(/3/g, 'e')
-    .replace(/4/g, 'a');
-}

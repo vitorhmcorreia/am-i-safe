@@ -1,28 +1,32 @@
-import { readInput } from '../core/link.ts';
+import type { Found, ReadResult } from '../core/read.ts';
 import { pickLanguage, type Language } from '../i18n/index.ts';
+import { renderChoice } from './choice.ts';
 import { el, refill, Translator } from './dom.ts';
+import { read, type Incoming } from './html.ts';
 import { errorText, renderReport } from './report.ts';
 
 export interface CheckerOptions {
   openWith?: (href: string) => string;
   /** Android only: the app reads the clipboard itself, because web views refuse to. */
   pasteWith?: string;
+  /**
+   * Android only: accept what to check in the page address, after `#link=`. Elsewhere that would leave the link in the
+   * browser's permanent history, which keeps an address even after the page has replaced it.
+   */
+  fromAddress?: boolean;
   /** Remembered between visits. Kept out of the way when storage is blocked. */
   language?: Language;
 }
 
-/** Kept in the browser's own history for this tab, so Back, Forward and reload work. It is never stored elsewhere. */
+/** What is on screen. The browser holds it with the open tab, so Back, Forward and reload work; it isn't in the history list. */
 interface Step {
-  text: string;
-  linkText?: string;
+  links: Found[];
+  leftOut: number;
+  /** Which link the report is about; null while the person is choosing. */
+  at: number | null;
 }
 
-/**
- * The form and the report, shared by the website, the extension and the Android app.
- *
- * What to check travels in the address after `#link=`. Browsers never send that part to a server, and it lets the
- * extension and the app hand over a link without any other channel. It is removed as soon as it has been read.
- */
+/** The form, the list of links and the report, shared by the website, the extension and the Android app. */
 export class Checker {
   readonly t: Translator;
   readonly #form: HTMLFormElement;
@@ -30,7 +34,6 @@ export class Checker {
   readonly #error: HTMLElement;
   readonly #output: HTMLElement;
   readonly #options: CheckerOptions;
-  #linkText: { link: string; text: string } | undefined;
 
   constructor(root: HTMLElement, options: CheckerOptions = {}) {
     this.#options = options;
@@ -53,42 +56,71 @@ export class Checker {
 
     this.#form.addEventListener('submit', (event) => {
       event.preventDefault();
-      this.check(this.#input.value);
+      this.check({ text: this.#input.value });
     });
     this.#input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
-        this.check(this.#input.value);
+        this.check({ text: this.#input.value });
       }
     });
     this.#input.addEventListener('paste', (event) => this.#onPaste(event));
-    addEventListener('hashchange', () => this.#readAddress());
+    if (options.fromAddress) addEventListener('hashchange', () => this.#readAddress());
     addEventListener('popstate', (event) => this.#restore(event.state as Step | null));
-    if (!this.#readAddress() && history.state) this.#restore(history.state as Step);
+    if (!(options.fromAddress && this.#readAddress()) && history.state) this.#restore(history.state as Step);
   }
 
   /** Checks what the person entered, and adds a step so that Back returns to where they were. */
-  check(text: string, linkText = this.#linkText?.link === text ? this.#linkText.text : undefined): void {
-    if (this.#show({ text, linkText })) history.pushState({ text, linkText } satisfies Step, '');
+  check(incoming: Incoming): void {
+    this.#start(incoming, (step) => history.pushState(step, ''));
   }
 
-  #show({ text, linkText }: Step): boolean {
-    this.#input.value = text;
-    const result = readInput(text);
-    refill(this.#output);
-    document.body.classList.toggle('has-report', result.kind === 'link');
-    this.#error.textContent = result.kind === 'link' ? '' : errorText(result, this.t);
-    if (result.kind !== 'link') {
-      this.#input.setAttribute('aria-invalid', 'true');
-      this.#input.focus();
-      return false;
+  /** Checks what this page was opened for, so Back shouldn't lead to an empty form first. */
+  open(incoming: Incoming): void {
+    this.#start(incoming, (step) => history.replaceState(step, '', location.pathname + location.search));
+  }
+
+  #start(incoming: Incoming, remember: (step: Step | null) => void): void {
+    const result = read(incoming);
+    if (result.kind !== 'links') {
+      remember(null);
+      return this.#explain(incoming.text, result);
     }
+    const step: Step = { links: result.links, leftOut: result.leftOut, at: result.links.length > 1 ? null : 0 };
+    remember(step);
+    this.#show(step);
+  }
+
+  #go(step: Step): void {
+    history.pushState(step, '');
+    this.#show(step);
+  }
+
+  #show(step: Step): void {
+    const { t } = this;
+    this.#error.textContent = '';
     this.#input.removeAttribute('aria-invalid');
-    const report = renderReport(result.link, result.others, linkText, { t: this.t, openWith: this.#options.openWith, onCheck: (link) => this.check(link) });
-    this.#output.append(report);
+    const found = step.at === null ? undefined : step.links[step.at];
+    const view = found
+      ? renderReport(found, {
+          t,
+          openWith: this.#options.openWith,
+          onCheck: (href) => this.#go({ links: [{ href, explicit: true }], leftOut: 0, at: 0 }),
+          all: step.links.length > 1 ? { count: step.links.length + step.leftOut, show: () => this.#go({ ...step, at: null }) } : undefined,
+        })
+      : renderChoice(step.links, step.leftOut, t, (at) => this.#go({ ...step, at }));
+    refill(this.#output, view);
+    document.body.classList.add('has-report');
     scrollTo(0, 0);
-    report.focus({ preventScroll: true });
-    return true;
+    view.focus({ preventScroll: true });
+  }
+
+  #explain(text: string, result: Exclude<ReadResult, { kind: 'links' }>): void {
+    this.#showForm();
+    this.#input.value = text;
+    this.#error.textContent = errorText(result, this.t);
+    this.#input.setAttribute('aria-invalid', 'true');
+    this.#input.focus();
   }
 
   #restart(): void {
@@ -106,61 +138,54 @@ export class Checker {
     scrollTo(0, 0);
   }
 
-  /** Copying from a web page or an email keeps the real destination in the HTML, even when the visible text says otherwise. */
   #onPaste(event: ClipboardEvent): void {
-    const html = event.clipboardData?.getData('text/html');
-    const text = event.clipboardData?.getData('text/plain') ?? '';
-    const target = html ? linkInHtml(html) : null;
     const whole = this.#input.selectionStart === 0 && this.#input.selectionEnd === this.#input.value.length;
-    if (whole) event.preventDefault();
-    else return;
-    if (target) {
-      this.#linkText = { link: target, text };
-      this.check(target);
-    } else if (readInput(text).kind === 'link') this.check(text);
-    else this.#input.value = text;
+    if (!whole) return;
+    event.preventDefault();
+    const incoming = { text: event.clipboardData?.getData('text/plain') ?? '', html: event.clipboardData?.getData('text/html') || undefined };
+    if (read(incoming).kind === 'links') this.check(incoming);
+    else this.#input.value = incoming.text;
   }
 
   #pasteButton(): HTMLElement | null {
-    if (this.#options.pasteWith) return el('a', { class: 'button', href: this.#options.pasteWith }, this.t.text('input.paste'));
+    const label = this.t.text('input.paste');
+    if (this.#options.pasteWith) return el('a', { class: 'button', href: this.#options.pasteWith }, label);
     if (!navigator.clipboard?.readText) return null;
-    return el('button', {
-      type: 'button', class: 'button',
-      onclick: async () => {
-        try {
-          this.check(await navigator.clipboard.readText());
-        } catch {
-          this.#error.textContent = this.t.text('error.paste');
-          this.#input.focus();
-        }
-      },
-    }, this.t.text('input.paste'));
+    const paste = async () => {
+      try {
+        this.check(await readClipboard());
+      } catch {
+        this.#error.textContent = this.t.text('error.paste');
+        this.#input.focus();
+      }
+    };
+    return el('button', { type: 'button', class: 'button', onclick: () => void paste() }, label);
   }
 
   #restore(step: Step | null): void {
-    if (location.hash.startsWith('#link=')) return; // a new link is arriving; hashchange follows
+    if (this.#options.fromAddress && location.hash.startsWith('#link=')) return; // a new link is arriving; hashchange follows
     if (step) this.#show(step);
     else this.#showForm();
   }
 
   #readAddress(): boolean {
     const params = new URLSearchParams(location.hash.slice(1));
-    const link = params.get('link');
-    if (link === null) return false;
-    const step: Step = { text: link, linkText: params.get('text') ?? undefined };
-    history.replaceState(step, '', location.pathname + location.search);
-    this.#show(step);
+    const text = params.get('link');
+    if (text === null) return false;
+    this.open({ text, html: params.get('html') ?? undefined });
     return true;
   }
 }
 
-/** Only when the copied piece is essentially one link; a whole newsletter is handled as text. */
-export function linkInHtml(html: string): string | null {
-  const page = new DOMParser().parseFromString(html, 'text/html');
-  const anchors = [...page.querySelectorAll<HTMLAnchorElement>('a[href]')].filter((node) => /^https?:/i.test(node.getAttribute('href')!));
-  const only = anchors[0];
-  if (!only || anchors.length !== 1) return null;
-  return only.textContent!.trim() === page.body.textContent!.trim() ? only.getAttribute('href') : null;
+/** With the formatting when the browser allows it, because that is where a disguised link shows its real destination. */
+async function readClipboard(): Promise<Incoming> {
+  if (!navigator.clipboard.read) return { text: await navigator.clipboard.readText() };
+  const incoming: Incoming = { text: '' };
+  for (const item of await navigator.clipboard.read()) {
+    if (item.types.includes('text/plain')) incoming.text = await (await item.getType('text/plain')).text();
+    if (item.types.includes('text/html')) incoming.html = await (await item.getType('text/html')).text();
+  }
+  return incoming;
 }
 
 export function savedLanguage(): Language | undefined {

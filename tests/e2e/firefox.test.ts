@@ -82,7 +82,34 @@ test('Firefox: installs, adds both menu items and shows the report', { skip: ver
     return { host: policy.mozExtensionHostname, menus: policy.permissions };`);
   assert.ok(found.menus.includes('contextMenus'));
   await command('Marionette:SetContext', { value: 'content' });
-  await command('WebDriver:Navigate', { url: `moz-extension://${found.host}/check.html#${new URLSearchParams({ link: FAKE, text: 'www.amazon.com' })}` });
+  await command('WebDriver:Navigate', { url: `moz-extension://${found.host}/popup.html` });
+  const [popup] = (await command<string[]>('WebDriver:GetWindowHandles')) as string[];
+  // A copied link pasted into the popup goes the same way as one from the menu: through the background script.
+  // A real clipboard and real keys, because Firefox gives scripted paste events no data.
+  await command('Marionette:SetContext', { value: 'chrome' });
+  await run(`
+    const piece = Cc['@mozilla.org/widget/transferable;1'].createInstance(Ci.nsITransferable);
+    piece.init(null);
+    for (const [type, data] of [['text/html', '<a href="' + arguments[0] + '">www.amazon.com</a>'], ['text/plain', 'www.amazon.com']]) {
+      const text = Cc['@mozilla.org/supports-string;1'].createInstance(Ci.nsISupportsString);
+      text.data = data;
+      piece.addDataFlavor(type);
+      piece.setTransferData(type, text);
+    }
+    Services.clipboard.setData(piece, null, Ci.nsIClipboard.kGlobalClipboard);`, FAKE);
+  await command('Marionette:SetContext', { value: 'content' });
+  const box = (await command('WebDriver:FindElement', { using: 'css selector', value: '#link' })).value as Record<string, string>;
+  const modifier = process.platform === 'darwin' ? '\uE03D' : '\uE009';
+  await command('WebDriver:ElementSendKeys', { id: Object.values(box)[0], text: `${modifier}v` });
+  let report: string | undefined;
+  for (let attempt = 0; attempt < 40 && !report; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    report = ((await command('WebDriver:GetWindowHandles')) as string[]).find((handle) => handle !== popup);
+  }
+  assert.ok(report, 'the report opens in a new tab');
+  await command('WebDriver:SwitchToWindow', { handle: report });
+  for (let attempt = 0; attempt < 40 && !(await run<boolean>(`return Boolean(document.querySelector('.plate'))`)); attempt++) await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(await run<string>(`return location.hash`), '');
   const plate = await run<string>(`return document.querySelector('.plate').innerText`);
   assert.match(plate, /not amazon\.com[\s\S]*xn--mazon-3ve\.com/);
   assert.deepEqual(await run(`return [...document.querySelectorAll('[data-fact]')].map((node) => node.dataset.fact)`), ['text-mismatch', 'reads-like']);
