@@ -1,7 +1,13 @@
 # Changelog
 
-## Not released yet (the website has it since 2026-12-26)
+## 0.1.2 (2026-12-26)
 
+- Links glued to an emoji, a symbol, a bracket or another word are found: `👉evil.top`, `•evil.top`, `evil.top-click`, `evil.top(https://bank.pt)`, `https://bank.pt,evil.top/x`,
+  `bank.pt@evil.top/login`, and chat-style links without `https://`. Before, such a link was left out without a word.
+- Something that starts like a link and can't be read is mentioned, also when it hides behind a button in a formatted message.
+- "It may be two sentences without a space" now also covers `suspensa.Com isto`, and is said in the report too, not only in the list. Account names (`@shop.pt`) get a mark of their own.
+- "The text says one site, the link opens another" no longer appears for an address shortened with "…".
+- Website: the icon for an iPhone's home screen is a full square, without see-through corners. Remove the old icon and add it again to get it.
 - A scanner could receive a different address from the one in the link, when an @ stood later in a link inside the link (new in 0.1.1).
 - A message too long to read whole no longer says "there is no web link in that text" when none was found in the part that was read.
 - `finanças.top`, `millénium.top`, `bpi.top` and `bcp.top` are pointed out again (lost in 0.1.1). A link written out in full is no longer called doubtful.
@@ -10,7 +16,7 @@
 
 ## 0.1.1 (2026-12-26)
 
-- A link written with capitals (`Cgd-Reativar.Top`) was dropped from a message without a word. ~~Nothing is dropped in silence now.~~ *Corrected 2026-12-26: not true. A link glued to an emoji, a bullet, a bracket or another word can still be left out; see the backlog.*
+- A link written with capitals (`Cgd-Reativar.Top`) was dropped from a message without a word. ~~Nothing is dropped in silence now.~~ *Corrected 2026-12-26: not true. A link glued to an emoji, a bullet, a bracket or another word can still be left out (found since 0.1.2).*
 - A link inside a link: each site is named, both addresses are to be checked, and the outer site keeps all its scanners unless it is a well-known one.
 - Formatted messages: longer ones are read, `//site` addresses are understood, and a message too long to read whole says so.
 - "This is not X" no longer appears for `finanças.gov.pt` (other accented names followed later), nor "almost the same" for the very same name.

@@ -11,16 +11,18 @@ const root = join(import.meta.dirname, '..');
 const svg = await readFile(join(root, 'src/web/icon.svg'), 'utf8');
 const browser = await chromium.launch();
 
-async function icon(size: number, file: string): Promise<void> {
+async function icon(size: number, file: string, drawing = svg): Promise<void> {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
-  await page.setContent(`<style>body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`);
+  await page.setContent(`<style>body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${drawing}`);
   await page.screenshot({ path: join(root, file), omitBackground: true });
   await page.close();
 }
 const android = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 await mkdir(join(root, 'src/icons'), { recursive: true });
 await Promise.all([
-  ...[16, 32, 48, 128, 192].map((size) => icon(size, `src/icons/icon-${size}.png`)),
+  // iOS rounds the corners itself and paints anything transparent black, so its icon is a full square.
+  icon(180, 'src/web/apple-touch-icon.png', svg.replace(' rx="28"', '')),
+  ...[16, 32, 48, 128].map((size) => icon(size, `src/icons/icon-${size}.png`)),
   ...Object.entries(android).map(([density, size]) => icon(size, `android/app/src/main/res/mipmap-${density}/ic_launcher.png`)),
 ]);
 

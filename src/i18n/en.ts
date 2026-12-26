@@ -14,6 +14,7 @@ export const en = {
 
   'error.empty': 'Paste a link first.',
   'error.not-a-link': 'There is no web link in that text. Links usually look like example.com or start with https://',
+  'error.unreadable': 'This looks like a link, but we couldn’t read it: {text}. Copy the link itself, not its text, and try again. A few unusual kinds, such as names with emoji, can’t be read here at all.',
   'error.too-long': 'That text is too long, and no link was found in the part we could read. Paste only the part with the link.',
   'error.email': '{address} is an email address, not a link. These scanners only check websites.',
   'error.other-scheme': 'This starts with “{scheme}:”, so it isn’t a website address and scanners can’t check it. If someone sent it to you unexpectedly, don’t open it.',
@@ -29,7 +30,10 @@ export const en = {
   'choice.seen': 'Shown as “{text}”',
   'choice.left-out': '{count} more links are not shown. Paste a shorter part of the message to see them.',
   'choice.cut': 'This message was too long to read whole, so some links may be missing here. Paste only the part with the link you were asked to open.',
-  'choice.doubtful': 'It may be two sentences without a space between them, not a link.',
+  'choice.doubt.sentences': 'It may be two sentences without a space between them, not a link.',
+  'choice.doubt.account': 'It may be an account name, not a link.',
+  'choice.unread': 'This looks like a link too, but we couldn’t read it: {text}. If it is the one you were asked to open, copy the link itself and check it separately.',
+  'choice.unread-more': 'More pieces of this message look like links and couldn’t be read: {count}.',
   'choice.back': 'See all {count} links',
 
   'facts.title': 'What stands out',

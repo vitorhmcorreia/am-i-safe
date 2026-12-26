@@ -30,9 +30,11 @@ flowchart LR
 ## What happens to a link
 
 1. **In.** `src/ui/html.ts` reads the formatted version of a paste when there is one, because only that holds the real destination behind a
-   link's text. `readInput` (`src/core/read.ts`) reads plain text: it finds links between spaces, ignores prices and dates, undoes `hxxp` and `[.]`,
+   link's text. `readInput` (`src/core/read.ts`) reads plain text: it finds links, ignores prices and dates, undoes `hxxp` and `[.]`,
    and explains input that isn't a web link. With several links the person chooses from a list; none is picked for them. A
-   doubtful link is listed and marked, and a message too long to read whole says so. Links glued to other characters are still missed: see the [backlog](../BACKLOG.md).
+   doubtful link is listed and marked, and a message too long to read whole says so.
+   `src/core/find.ts` decides where an address starts and ends, also when it is glued to something; its first comment explains the two rules. What starts like a
+   link and can't be read (`https://ev*il.top`, `www.site.unknown`) is reported as such. A bare name with an ending that doesn't exist, such as `report.final`, is just a word.
 2. **Parse.** The platform's own `URL` parser decides where the link goes. `tldts` finds the *site*: the part someone had to
    register, such as `evil.co.uk`. `src/core/hosting.ts` lists the services where anyone can have an address, such as `github.io`.
 3. **Observe.** `observe` returns facts as `{ id, level, params }`. `look` means "often used to mislead"; `note` means "helps in reading the

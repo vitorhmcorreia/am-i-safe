@@ -1,7 +1,7 @@
 import { pickLanguage } from '../i18n/index.ts';
 import { savedLanguage } from '../ui/checker.ts';
 import { Translator } from '../ui/dom.ts';
-import { read, type Incoming } from '../ui/html.ts';
+import { HAS_LINK, read, type Incoming } from '../ui/html.ts';
 import { errorText } from '../ui/report.ts';
 import { openReport } from './handover.ts';
 
@@ -39,10 +39,10 @@ input.addEventListener('keydown', (event) => {
 // The formatting of a copied message shows where its links really go, and a text box would drop it.
 input.addEventListener('paste', (event) => {
   const incoming = { text: event.clipboardData?.getData('text/plain') ?? '', html: event.clipboardData?.getData('text/html') || undefined };
-  const holdsLink = /<a\s/i.test(incoming.html ?? '');
+  const holdsLink = HAS_LINK.test(incoming.html ?? '');
   if (!incoming.html || (input.value && !holdsLink)) return;
   const { kind } = read(incoming);
-  if (kind !== 'links' && kind !== 'too-long') return;
+  if (kind !== 'links' && kind !== 'too-long' && kind !== 'unreadable') return;
   event.preventDefault();
   submit(incoming);
 });

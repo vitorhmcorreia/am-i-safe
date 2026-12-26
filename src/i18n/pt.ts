@@ -16,6 +16,7 @@ export const pt: Messages = {
 
   'error.empty': 'Cole primeiro um link.',
   'error.not-a-link': 'Não há nenhum link nesse texto. Os links costumam ser como exemplo.pt ou começar por https://',
+  'error.unreadable': 'Isto parece um link, mas não o conseguimos ler: {text}. Copie o próprio link, e não o texto, e tente outra vez. Alguns tipos pouco comuns, como nomes com emojis, não podem ser lidos aqui.',
   'error.too-long': 'O texto é demasiado longo e não encontrámos nenhum link na parte que conseguimos ler. Cole só a parte com o link.',
   'error.email': '{address} é um endereço de email, não um link. Estes serviços só verificam sites.',
   'error.other-scheme': 'Isto começa por “{scheme}:”, por isso não é o endereço de um site e não pode ser verificado. Se lho enviaram sem estar à espera, não abra.',
@@ -31,7 +32,10 @@ export const pt: Messages = {
   'choice.seen': 'Aparece como “{text}”',
   'choice.left-out': 'Há mais {count} links que não aparecem. Cole uma parte mais curta da mensagem para os ver.',
   'choice.cut': 'Esta mensagem é demasiado longa para ler inteira, por isso podem faltar links aqui. Cole só a parte com o link que lhe pediram para abrir.',
-  'choice.doubtful': 'Podem ser duas frases sem espaço entre elas, e não um link.',
+  'choice.doubt.sentences': 'Podem ser duas frases sem espaço entre elas, e não um link.',
+  'choice.doubt.account': 'Pode ser o nome de uma conta, e não um link.',
+  'choice.unread': 'Isto também parece um link, mas não o conseguimos ler: {text}. Se foi o que lhe pediram para abrir, copie o próprio link e verifique-o em separado.',
+  'choice.unread-more': 'Outras partes desta mensagem parecem links e não foi possível lê-las: {count}.',
   'choice.back': 'Ver os {count} links',
 
   'facts.title': 'O que chama a atenção',

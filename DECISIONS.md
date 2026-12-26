@@ -82,7 +82,7 @@ When a message holds several links, all are listed with where each goes and what
 **Why:** an outside review of the first draft showed that scams mix the bank's real address with the fake one, and the first draft reported on whichever came first, or on the
 visible text of a disguised link. That gave a clean report about the wrong link, which is worse than no report.
 **Considered:** picking the most suspicious one. It would be a guess presented as an answer.
-**Extended the same day:** nothing should be dropped in silence. That is the aim, not yet the fact: links glued to other characters are still missed (see the backlog). Words that may only be a missing space ("retida.Se") are listed last and marked, because a rule that hid them also hid `Cgd-Reativar.Top`.
+**Extended the same day:** nothing should be dropped in silence. That is the aim, not yet the fact: links glued to other characters are still missed (see the backlog). *Later that day: found since D22.* Words that may only be a missing space ("retida.Se") are listed last and marked, because a rule that hid them also hid `Cgd-Reativar.Top`.
 
 ## D19. Links stay out of page addresses and titles (2026-12-26)
 **Why:** the first draft used `#link=…` and removed it at once, believing that was enough. The browser's history file kept it, including password-reset codes.
@@ -99,3 +99,12 @@ For redirects this applies only when the outer site is a well-known one: on an u
 **Why:** false statements about real companies are unfair to them and teach people to ignore the app. The first draft told visitors of a Dutch supermarket that it "is not apple.com", and
 called the UK tax office "free hosting" because it trusted the private half of the Public Suffix List.
 **Considered:** exempting every popular domain automatically. Popular lists contain fakes too, so exceptions are added by hand after a run over such a list.
+
+## D22. After https:// the browser's parser decides; elsewhere, what a site's name can contain (2026-12-26)
+Extends D18. A full link is read by the platform's own parser up to the first slash. Without `https://`, a name starts at the first letter or digit, even inside a word, and ends at the first character no name can have.
+What starts like a link and can't be read is mentioned.
+**Why:** splitting at spaces and then cleaning each word needed a new exception for every symbol, and each one missed left the person with a report about the bank's real address only.
+The first draft used the second rule for full links too. A review showed that it then named another site than the browser opens (`https://www.bank.ptⓧ.top` is `bank.ptx.top`).
+**Cost:** more is listed than a chat app would make clickable: file names that are also valid addresses (`setup.sh`), account names. An extra entry costs a glance; a missing one can cost the account.
+An arrow or emoji right after a link in a sentence is taken as decoration, so a page whose address really ends in one is checked without it; pasted alone, the arrow or emoji is kept.
+**Considered:** copying the rules of one chat app (they differ, and people also type what they see); a longer list of symbols to strip; a ready-made link finder (none tried; it would leave things out without saying so).

@@ -145,3 +145,10 @@ test('one edit apart', () => {
     assert.equal(oneEditApart(a, b), expected, `${a} ${b}`);
   }
 });
+
+test('shortened text and code are not another address', () => {
+  const mismatch = (href: string, text: string) => observe(parseLink(href)!, { text }).observations.some((item) => item.id === 'text-mismatch');
+  for (const text of ['www.example.co…', 'example.co...', 'document.open()', 'user.name=1', 'joao.silva@cgd.pt/Lisboa', 'foi retida.Se nao']) assert.ok(!mismatch('https://www.example.com/a/b', text), text);
+  for (const text of ['www.cgd.pt…', '👉www.cgd.pt', 'Conta:cgd.pt', 'https://www.cgd.pt/…', 'cgd.pt|Login']) assert.ok(mismatch('https://evil.top/a', text), text);
+  assert.ok(mismatch('https://paypal.com.evil.top/a', 'www.paypal.com/log…'), 'a longer name that starts the same is still another site');
+});

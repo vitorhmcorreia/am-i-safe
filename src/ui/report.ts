@@ -1,4 +1,5 @@
 import { parseLink, siteOnly, type Link } from '../core/link.ts';
+import { printable } from '../core/hidden.ts';
 import type { Letter } from '../core/letters.ts';
 import { observe, type Observation, type Report } from '../core/observe.ts';
 import type { Found, ReadResult } from '../core/read.ts';
@@ -20,6 +21,7 @@ const ALWAYS_VISIBLE = 4;
 
 export function errorText(result: Exclude<ReadResult, { kind: 'links' }>, t: Translator): string {
   if (result.kind === 'email') return t.text('error.email', { address: result.address });
+  if (result.kind === 'unreadable') return t.text('error.unreadable', { text: printable(result.text) });
   if (result.kind === 'other-scheme') return t.text('error.other-scheme', { scheme: result.scheme });
   return t.text(`error.${result.kind}`);
 }
@@ -32,6 +34,7 @@ export function renderReport(found: Found, options: ReportOptions): HTMLElement 
     'article',
     { class: 'report', tabindex: '-1', 'aria-labelledby': 'address-title' },
     all && el('button', { type: 'button', class: 'button to-list', onclick: all.show }, t.text('choice.back', { count: String(all.count) })),
+    found.doubt && el('p', { class: 'cut' }, t.text(`choice.doubt.${found.doubt}`)),
     address(link, report, options),
     facts(report, options),
     report.isPrivate ? el('section', { class: 'scan' }, el('p', { class: 'quiet' }, t.text('scan.unavailable'))) : scanners(link, report, options),

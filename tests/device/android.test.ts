@@ -158,6 +158,15 @@ test('a shared message with formatting shows where its link really goes', async 
   assert.ok(await view.run<boolean>(`Boolean(document.querySelector('[data-fact=text-mismatch]'))`));
 });
 
+test('a link glued to an emoji is found by the web view of this phone too', async () => {
+  start(`-n ${ACTIVITY}.MainActivity`);
+  const view = await page('#link');
+  await view.run(String.raw`document.querySelector('#link').value = 'A sua conta em www.cgd.pt foi suspensa. \u{1F449}\u200Bcgd-seguro.top/x'`);
+  await view.click('button[type=submit]');
+  await view.until(`document.querySelector('.choice')`);
+  assert.equal(await view.run<string>(`[...document.querySelectorAll('.choice-site')].map((node) => node.innerText).join()`), 'cgd-seguro.top,www.cgd.pt');
+});
+
 test('an opened lookalike link is exposed', async () => {
   start(`-a android.intent.action.VIEW -d '${FAKE}' -n ${ACTIVITY}.OpenLink`);
   const view = await page('.plate');

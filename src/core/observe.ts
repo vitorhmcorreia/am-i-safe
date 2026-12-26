@@ -3,6 +3,7 @@ import { countDisguised, printable } from './hidden.ts';
 import { ANYONE_CAN_PUBLISH, isRedirector, SHORTENERS } from './hosting.ts';
 import { findImitation, isAccented, type ImitationId } from './imitation.ts';
 import { OFFICIAL } from './brands.ts';
+import { findAddresses } from './find.ts';
 import { parseLink, safeDecode, toShown, type Link } from './link.ts';
 import { findPersonal, type Personal } from './personal.ts';
 
@@ -88,14 +89,15 @@ function withoutRepetition(items: Observation[]): Observation[] {
 
 /** The visible text of a link names one site while the link itself opens another. */
 function textMismatch(link: Link, text?: string): Observation | null {
-  for (const word of (text ?? '').slice(0, 300).split(/\s+/)) {
-    const seen = word.replace(/^[("'“‘«<]+|[)"'”’»>.,;:!?]+$/g, '');
-    if (!seen.includes('.') || seen.includes('@')) continue;
+  for (const { link: shown, written: seen, doubt, after } of findAddresses((text ?? '').slice(0, 300)).addresses) {
+    if (doubt || seen.includes('@')) continue;
+    // `document.open()` is code, and `www.example.co…` is this very address, shortened.
+    if (/^[(=]/.test(after) && !/^(?:https?:|www\.)/i.test(seen)) continue;
+    if (/^(?:…|\.\.)/.test(after) && shown.site && link.site?.startsWith(shown.site)) continue;
     // README.md, setup.py and ASP.NET end like addresses, but nobody reads them as one.
     const saysAddress = /^https?:|^www\.|\//i.test(seen);
     if (!saysAddress && (/\.(?:md|py|sh|rs|pl|ps|so|zip|mov|cc|ml|app|page)$/i.test(seen) || /^(?:asp|ado|vb|ml)\.net$/i.test(seen))) continue;
-    const shown = parseLink(seen);
-    if (!shown?.shownSite || !shown.hasKnownEnding || shown.host === link.host || shown.site === link.site) continue;
+    if (!shown.shownSite || !shown.hasKnownEnding || shown.host === link.host || shown.site === link.site) continue;
     return { id: 'text-mismatch', level: 'look', params: { shown: shown.shownSite, real: name(link) } };
   }
   return null;

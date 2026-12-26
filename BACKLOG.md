@@ -3,15 +3,14 @@
 Ideas, roughly in order of value. Nothing here is promised.
 
 ## Next
-- **Find links inside words, not only between spaces.** A link glued to something else is left out of a message without a word: `👉evil.top`, `•evil.top`, `evil.top—clique`,
-  a chat-style link (text in square brackets, address in round ones) without `https://`, `evil.top(https://bank.pt)`, `https://bank.pt,evil.top/x`, `bank.pt@evil.top/login` in a sentence. Beside a real bank address, only the bank is shown. The reader needs one
-  rule for where an address starts and ends, and a way to say "something here looks like a link but couldn't be read". The same rule should decide when "retida.Se" or "suspensa.Com" is a missing space,
-  and the report should carry that mark too, not only the list.
 - **Publish in the stores.** Chrome, Firefox and Edge: packages and [text](docs/STORE-LISTING.md) are ready, accounts are needed.
 - **F-Droid**, then Google Play. F-Droid builds from source, which suits a tool that asks for trust. Play asks for an account, an app bundle and a testing period.
 - **Test with non-technical people.** Watch five of them check a suspicious message. Everything below should be re-ordered by what they stumble on.
 
 ## Reading links better
+- Read site names that contain emoji (`i❤.ws`), and pictures of buttons that send a form. Today the first is reported as unreadable, and the second isn't noticed.
+- Small gaps left in finding links in a message: `evil.top.se nao pagar` without a capital is read as `evil.top.se` only; `www.bank.pt/help,or call` keeps `,or` in the address;
+  `www.bank.pt①x.top` without `https://` is listed as two sites, though a browser would open one. File names in link-like shapes (`doc.de-test`) are listed too.
 - Compare a link's visible text with its destination in Chrome too, using `activeTab` with the `scripting` permission at the moment of the right-click.
 - Recognise redirects whose destination has no `https://`: `google.com/amp/s/…`, `google.com/url?q=site.com`, `translate.goog`. Today they are described as ordinary Google links.
 - On Android, a scanner button does nothing in the first moments after the phone starts: the system's setup assistant is then the default browser. Skip it when choosing where to open links.

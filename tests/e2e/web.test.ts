@@ -137,6 +137,60 @@ test('a formatted message is read the way a browser would read it, and never sil
   assert.match(await late.locator('#link-error').innerText(), /too long/, 'does not claim that there is no link');
 });
 
+test('what could not be read is mentioned, and what may not be a link is marked in the report too', async () => {
+  const page = await open('A sua conta em www.cgd.pt foi suspensa. Entre em https://ev*il.xyzzy/a');
+  assert.match(await page.locator('.address').innerText(), /cgd\.pt/);
+  assert.match(await page.locator('.cut').innerText(), /couldn.t read it: https:\/\/ev\*il\.xyzzy\/a/);
+  await page.click('.again');
+  await paste(page, 'Pague aqui', '<a href="intent://evil.top/#Intent;scheme=https;end">Pague aqui</a>');
+  assert.match(await page.locator('#link-error').innerText(), /couldn.t read it: intent:\/\/evil\.top/);
+  const bank = '<a href="https://www.cgd.pt/">Banco</a> ';
+  for (const [html, seen] of [['<a href="intent:#Intent;S.url=evil;end">Pagar</a>', /intent:#Intent/], ['<a href="data:text/html,x">Pagar</a>', /data:text/], ['<a href="evil.top/x">Pagar</a>', /evil\.top/], ['<a href="javascript:void(location=\'//evil.top\')">Pagar</a>', /javascript:/]] as const) {
+    await page.evaluate(() => (document.querySelector('.again') as HTMLElement).click());
+    await paste(page, 'x', bank + html);
+    assert.match(await page.locator('.cut').innerText(), seen, html);
+  }
+  for (const html of ['<a href="&#1;https://evil.top/x">Pagar</a>', '<svg><a xlink:href="https://evil.top/x"><text>Pagar</text></a></svg>', 'hxxps://evil[.]top/x', '<map><area href="https://evil.top/x"></map>']) {
+    await page.click('.again');
+    await paste(page, 'x', bank + html);
+    assert.deepEqual((await page.locator('.choice-site').allInnerTexts()).sort(), ['evil.top', 'www.cgd.pt'], html);
+  }
+  await page.click('.again');
+  await paste(page, 'www.cgd.pt', '<a href="https://ev il.top/x">www.cgd.pt</a>');
+  assert.equal(await page.locator('.address').count(), 0, 'the text of a broken link is not the link');
+  await page.fill('#link', '');
+  await paste(page, 'x', `${bank}<a href="javascript:void(0)">menu</a> <a href="javascript:void(0);">menu</a> <a href="x-apple-data-detectors://1">sexta</a> <a href="javascript:;">x</a> <a href="mailto:a@b.pt">email</a> <a href="#top">topo</a> <a href="/ajuda">ajuda</a>`);
+  assert.equal(await page.locator('.cut').count(), 0, 'ordinary links that open no website are not mentioned');
+  await page.click('.again');
+  const took = await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData('text/plain', 'x');
+    data.setData('text/html', Array.from({ length: 1000 }, (_, index) => `<a href="${index}${',a.pt/'.repeat(330)}">x</a>`).join(''));
+    const start = performance.now();
+    document.querySelector('#link')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    return performance.now() - start;
+  });
+  assert.ok(took < 3000, `2 MB of odd links took ${Math.round(took)} ms`);
+  await page.evaluate(() => (document.querySelector('.again') as HTMLElement).click());
+  await check(page, 'A encomenda foi retida.Se nao pagar');
+  assert.match(await page.locator('.cut').innerText(), /two sentences/);
+});
+
+test('the icon for the iPhone home screen has no transparent parts, which iOS would paint black', async () => {
+  const page = await open();
+  const icon = await page.evaluate(async () => {
+    const image = new Image();
+    image.src = document.querySelector<HTMLLinkElement>('link[rel=apple-touch-icon]')!.href;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    return { size: [image.width, image.height], solid: data.every((value, index) => index % 4 !== 3 || value === 255) };
+  });
+  assert.deepEqual(icon, { size: [180, 180], solid: true });
+});
+
 test('several links are listed for the person to choose from', async () => {
   const page = await open('A sua conta em www.cgd.pt foi suspensa. Pague 2.99 EUR em https://cgd-pt.evil.top/a');
   assert.match(await page.locator('h1:visible').innerText(), /2 links/);

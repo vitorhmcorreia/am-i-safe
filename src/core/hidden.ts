@@ -10,6 +10,25 @@ export function stripHidden(text: string): string {
   return text.replace(HIDDEN, '');
 }
 
+/** The text a person sees, and a way back to the same piece of the original with its hidden characters. */
+export function withoutHidden(text: string): { text: string; original: (from: number, to: number) => string } {
+  const clean = stripHidden(text);
+  if (clean.length === text.length) return { text, original: (from, to) => text.slice(from, to) };
+  const places = new Uint32Array(clean.length);
+  let index = 0;
+  let last = 0;
+  const keep = (to: number) => {
+    for (; last < to; last++) places[index++] = last;
+  };
+  HIDDEN.lastIndex = 0;
+  for (let match = HIDDEN.exec(text); match; match = HIDDEN.exec(text)) {
+    keep(match.index);
+    last = match.index + 1;
+  }
+  keep(text.length);
+  return { text: clean, original: (from, to) => (to > from ? text.slice(places[from], places[to - 1]! + 1) : '') };
+}
+
 /** How many hidden characters sit inside a link. Those around it come from chat apps and mean nothing. */
 export function countHidden(link: string): number {
   return link.replace(AT_EDGES, '').replace(IN_EMOJI, '$1').match(HIDDEN)?.length ?? 0;

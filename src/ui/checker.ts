@@ -1,8 +1,9 @@
+import { printable } from '../core/hidden.ts';
 import type { Found, ReadResult } from '../core/read.ts';
 import { pickLanguage, type Language } from '../i18n/index.ts';
 import { renderChoice } from './choice.ts';
 import { el, refill, Translator } from './dom.ts';
-import { read, type Incoming } from './html.ts';
+import { HAS_LINK, read, type Incoming } from './html.ts';
 import { errorText, renderReport } from './report.ts';
 
 export interface CheckerOptions {
@@ -24,6 +25,9 @@ interface Step {
   leftOut: number;
   /** Part of the message was too long to read. */
   cut?: boolean;
+  /** Pieces that look like a link and couldn't be read. */
+  unread?: string[];
+  unreadMore?: number;
   /** Which link the report is about; null while the person is choosing. */
   at: number | null;
 }
@@ -88,7 +92,7 @@ export class Checker {
       remember(null);
       return this.#explain(incoming.text, result);
     }
-    const step: Step = { links: result.links, leftOut: result.leftOut, cut: result.cut, at: result.links.length > 1 ? null : 0 };
+    const step: Step = { links: result.links, leftOut: result.leftOut, cut: result.cut, unread: result.unread, unreadMore: result.unreadMore, at: result.links.length > 1 ? null : 0 };
     remember(step);
     this.#show(step);
   }
@@ -112,6 +116,8 @@ export class Checker {
         })
       : renderChoice(step.links, step.leftOut, t, (at) => this.#go({ ...step, at }));
     refill(this.#output, view);
+    if (step.unreadMore) this.#output.prepend(el('p', { class: 'cut' }, t.text('choice.unread-more', { count: String(step.unreadMore) })));
+    for (const text of [...(step.unread ?? [])].reverse()) this.#output.prepend(el('p', { class: 'cut' }, t.rich('choice.unread', { text: printable(text) })));
     if (step.cut) this.#output.prepend(el('p', { class: 'cut' }, t.text('choice.cut')));
     document.body.classList.add('has-report');
     scrollTo(0, 0);
@@ -145,11 +151,11 @@ export class Checker {
     const incoming = { text: event.clipboardData?.getData('text/plain') ?? '', html: event.clipboardData?.getData('text/html') || undefined };
     const whole = this.#input.selectionStart === 0 && this.#input.selectionEnd === this.#input.value.length;
     // A formatted link is always read as such; in a text box its real destination would be lost.
-    const formatted = Boolean(incoming.html && /<a\s/i.test(incoming.html));
+    const formatted = Boolean(incoming.html && HAS_LINK.test(incoming.html));
     if (!whole && !formatted) return;
     event.preventDefault();
     const { kind } = read(incoming);
-    if (kind === 'links' || kind === 'too-long') this.check(incoming);
+    if (kind === 'links' || kind === 'too-long' || kind === 'unreadable') this.check(incoming);
     else this.#input.setRangeText(incoming.text, this.#input.selectionStart, this.#input.selectionEnd, 'end');
   }
 
