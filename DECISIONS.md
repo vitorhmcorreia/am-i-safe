@@ -124,3 +124,4 @@ A background with a pattern: in the same test a checked cloth had one of its col
 **Consequences:** the screen now outlives a message, so what belonged to the previous one is cleared by hand: the question about which browser to use, and what the app knew about being the default browser.
 Back leads to the earlier report. A message without text shows "Paste a link first", never the old report.
 **Considered:** `singleTask`, which should also cover another screen lying on top of ours, such as Android's "default browser" question (not tried). It changes how the app sits among the screens of the app that called it, which is a lot for a rare case.
+**Not solved:** in that case the message is lost, and closing the other screen shows the earlier report (seen on Android 15, 2026-12-26). So the old report can still stand for a new message there.

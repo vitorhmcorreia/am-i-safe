@@ -2,7 +2,7 @@
  * Drives the debug build on a connected phone or emulator:  npm run test:device   (DEVICE=<serial> picks one of several)
  *
  * Needs the debug build installed, because only that one lets a computer look inside its web view.
- * Nothing on the device is changed; pages opened in the browser use example.com.
+ * Nothing on a phone is changed; pages opened in the browser use example.com. On an emulator, one test makes the app the default browser for a moment.
  */
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -127,7 +127,8 @@ async function assertBrowserOpens(site: string): Promise<void> {
     await sleep(300);
     front = inFront();
   }
-  assert.ok(names.includes(front), `${front} is not a browser`);
+  const assistant = /START.*setupwizard/.test(shell('logcat -d -s ActivityManager:I ActivityTaskManager:I')) ? "; the link went to Android's setup assistant (see BACKLOG.md), which leaves after that: run the tests again" : '';
+  assert.ok(names.includes(front), `${front} is not a browser${assistant}`);
   const opened = shell('logcat -d -s ActivityManager:I ActivityTaskManager:I').split('\n').filter((line) => line.includes('START') && line.includes(`pkg=${front}`));
   assert.ok(opened.some((line) => line.includes(`dat=https://${site}/`)), `the browser was sent elsewhere: ${opened.join('\n') || 'nothing in the log'}`);
 }
@@ -178,7 +179,49 @@ test('a second message without text leaves no old report behind', async () => {
   start(share('First https://example.com/pay'));
   const view = await page('.plate');
   startAgain(`-a android.intent.action.SEND -t text/plain -n ${ACTIVITY}.MainActivity`);
-  await view.until(`!document.querySelector('.plate') && document.querySelector('#link')`);
+  await view.until(`!document.querySelector('.plate') && document.querySelector('#link-error').innerText`);
+});
+
+test('a second message is shown after Android closed the app in the background, and stays', async () => {
+  const closeInBackground = async () => {
+    shell('input keyevent KEYCODE_HOME');
+    // Killed before Android has kept its state, the app would simply start afresh.
+    const isStopped = () => new RegExp(`Hist .*${PACKAGE}/[\\s\\S]*?\\bstate=STOPPED`).test(shell('dumpsys activity activities'));
+    for (let attempt = 0; attempt < 30 && !isStopped(); attempt++) await sleep(200);
+    assert.ok(isStopped());
+    shell(`run-as ${PACKAGE} kill -9 $(pidof ${PACKAGE})`);
+    await sleep(500);
+    assert.equal(shell(`pidof ${PACKAGE} || true`), '');
+  };
+  start(share('First https://example.com/pay'));
+  await page('.plate');
+  await closeInBackground();
+  startAgain(share('Second https://example.org/pay'));
+  await (await page('.plate')).until(shows('example.org'));
+  await closeInBackground();
+  startAgain(`-a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${ACTIVITY}.MainActivity`);
+  await (await page('.plate')).until(shows('example.org'));
+});
+
+const canChangeDefault = shell('getprop ro.kernel.qemu; getprop ro.boot.qemu').includes('1') && Number(shell('getprop ro.build.version.sdk')) >= 29;
+test('a link is shown when the app became the default browser meanwhile', { skip: !canChangeDefault && 'needs an emulator with Android 10 or later' }, async () => {
+  const role = 'android.app.role.BROWSER';
+  const before = shell(`cmd role get-role-holders ${role}`);
+  start(share('First https://example.com/pay'));
+  const view = await page('.plate');
+  shell('input keyevent KEYCODE_HOME');
+  try {
+    shell(`cmd role add-role-holder ${role} ${PACKAGE}`);
+    const isApplied = () => shell('cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/').includes(`${PACKAGE}/`);
+    for (let attempt = 0; attempt < 30 && !isApplied(); attempt++) await sleep(200);
+    assert.ok(isApplied());
+    startAgain(tap('https://example.net/'));
+    await view.until(shows('example.net'));
+    await sleep(1500);
+    assert.ok(await view.run<boolean>(shows('example.net')), 'the start page took its place');
+  } finally {
+    shell(before ? `cmd role add-role-holder ${role} ${before}` : `cmd role remove-role-holder ${role} ${PACKAGE}`);
+  }
 });
 
 test('coming back through the icon keeps the report', async () => {
@@ -188,6 +231,7 @@ test('coming back through the icon keeps the report', async () => {
   startAgain(`-a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${ACTIVITY}.MainActivity`);
   await sleep(1000);
   assert.ok(await view.run<boolean>(shows('example.com')));
+  assert.equal(inFront(), PACKAGE);
 });
 
 test('"Open in browser" also closes the check of a message that came second', async () => {

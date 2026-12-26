@@ -17,7 +17,7 @@ Ideas, roughly in order of value. Nothing here is promised.
   An address in capitals whose middle part is an ending too is listed twice, as `maps.google` and `maps.google.com` for `MAPS.GOOGLE.COM`.
 - Compare a link's visible text with its destination in Chrome too, using `activeTab` with the `scripting` permission at the moment of the right-click.
 - Recognise redirects whose destination has no `https://`: `google.com/amp/s/…`, `google.com/url?q=site.com`, `translate.goog`. Today they are described as ordinary Google links.
-- On Android, a scanner button does nothing in the first moments after the phone starts: the system's setup assistant is then the default browser. Skip it when choosing where to open links.
+- On Android, a scanner button does nothing in the first moments after the phone starts: the system's setup assistant is then the default browser. On an Android 9 emulator it stayed for 13 minutes, until the app sent it a link: that link was lost, and the next ones opened in the browser (2026-12-26). Skip it when choosing where to open links.
 - On Android, a shared message with very long non-Latin text may be too long for the page's address (seen in a desktop browser, not tried in the app).
 - Recognise more wrappers: Proofpoint v1/v2, Mimecast, Barracuda, base64-encoded destinations.
 - Read a link from a QR code, from a picture or the phone's camera. Fake parking and parcel codes are common.
@@ -37,7 +37,9 @@ Ideas, roughly in order of value. Nothing here is promised.
 - Check the scanner addresses automatically once a month and open an issue when one changes. Anti-robot pages make this unreliable from a data centre.
 
 ## Android
-- A message sent straight to the app, not through the share menu, while Android's "default browser" screen is open on top of it: that screen comes forward and the message is lost (see D24).
+- A message sent straight to the app, not through the share menu, while Android's "default browser" screen is open on top of it: that screen comes forward and the message is lost.
+  Closing it shows the earlier report again (see D24). A browser that stays on top of our screen instead of opening on its own would do the same; only Chrome was tried, and it opens on its own.
+- Device test for the question "Which browser do you use?" closing when a new message arrives. It needs two browsers; tried by hand on Android 15 (2026-12-26).
 - "Open with": let a link go to its own app (maps, video) as well as to the browser.
 - Test on an emulator in CI.
 - Ignore touches while another app draws over this one. Android 12 and later already do; on older versions it would also block people who use a screen dimmer.
