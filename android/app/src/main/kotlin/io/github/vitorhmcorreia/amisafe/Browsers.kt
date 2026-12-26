@@ -72,7 +72,14 @@ class Browsers(private val activity: Activity) {
         return packages.queryIntentActivities(anyWebPage(), all)
             .filter { it.activityInfo.packageName != activity.packageName && it.activityInfo.exported }
             .distinctBy { it.activityInfo.packageName }
+            .filter { hasIcon(it.activityInfo.packageName) }
     }
+
+    /**
+     * A browser can be started from the home screen. Android's setup assistant can't, yet for a while after a start of
+     * the phone it answers web links ahead of every browser, and shows nothing.
+     */
+    private fun hasIcon(name: String): Boolean = packages.getLaunchIntentForPackage(name) != null
 
     private fun systemDefault(): String? =
         packages.resolveActivity(anyWebPage(), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName

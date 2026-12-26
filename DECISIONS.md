@@ -125,3 +125,9 @@ A background with a pattern: in the same test a checked cloth had one of its col
 Back leads to the earlier report. A message without text shows "Paste a link first", never the old report.
 **Considered:** `singleTask`, which should also cover another screen lying on top of ours, such as Android's "default browser" question (not tried). It changes how the app sits among the screens of the app that called it, which is a lot for a rare case.
 **Not solved:** in that case the message is lost, and closing the other screen shows the earlier report (seen on Android 15, 2026-12-26). So the old report can still stand for a new message there.
+
+## D25. Only an app with a home screen icon counts as a browser (2026-12-26)
+**Why:** for a while after a start of the phone, Android's setup assistant answers web links ahead of every browser. The app sent it the link, nothing opened, and the report had already closed (seen on an Android 9 emulator).
+The assistant can't be started from the home screen; Chrome, Edge and Samsung Internet can (checked on a phone with Android 17).
+**Considered:** leaving it out by package name, but other makers have assistants of their own. The category Android has for browsers (`APP_BROWSER`): the same three declare it, but it needs one more entry in the manifest, and a browser that forgets it would be left out.
+**Cost:** a browser without an icon is not used. If it is the only one, the app says that it found no browser.

@@ -74,6 +74,7 @@ What is on screen is kept in the tab's history *state*, so Back and reload work.
   `https://am-i-safe.invalid/…`, and the app answers from its own files. Any other request gets an empty 404.
 - There is no script bridge. The page asks for things through links (`amisafe://paste`, `amisafe://open?link=…`, `amisafe://default-browser`) that the app catches.
 - Links are always sent to a *named* browser. If the app is the default browser, leaving it to Android would loop back to itself.
+  Only apps with an icon on the home screen count as browsers, which leaves out Android's setup assistant (D25).
 - `minSdk` is 21 (Android 5.0). The page is compiled for Chrome 69, the web view Android 9 shipped with. Older web views get a notice
   asking for an update. `tests/old-devices.test.ts` guards against functions that are too new.
 

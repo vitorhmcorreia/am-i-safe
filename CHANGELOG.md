@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 (2026-12-26)
+
+- Android: after a start of the phone, the first link opened from the app could disappear without a word, because Android's setup assistant was taken for the browser. Seen on an Android 9 emulator, not on a real phone.
+
 ## 0.1.4 (2026-12-26)
 
 - Android: a second message sent to the app while a report was open could leave the first report on screen, as if it were about the new message. Seen when a message is sent straight to the app; Android's own share menu avoids it.

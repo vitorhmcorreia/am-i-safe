@@ -17,7 +17,6 @@ Ideas, roughly in order of value. Nothing here is promised.
   An address in capitals whose middle part is an ending too is listed twice, as `maps.google` and `maps.google.com` for `MAPS.GOOGLE.COM`.
 - Compare a link's visible text with its destination in Chrome too, using `activeTab` with the `scripting` permission at the moment of the right-click.
 - Recognise redirects whose destination has no `https://`: `google.com/amp/s/…`, `google.com/url?q=site.com`, `translate.goog`. Today they are described as ordinary Google links.
-- On Android, a scanner button does nothing in the first moments after the phone starts: the system's setup assistant is then the default browser. On an Android 9 emulator it stayed for 13 minutes, until the app sent it a link: that link was lost, and the next ones opened in the browser (2026-12-26). Skip it when choosing where to open links.
 - On Android, a shared message with very long non-Latin text may be too long for the page's address (seen in a desktop browser, not tried in the app).
 - Recognise more wrappers: Proofpoint v1/v2, Mimecast, Barracuda, base64-encoded destinations.
 - Read a link from a QR code, from a picture or the phone's camera. Fake parking and parcel codes are common.

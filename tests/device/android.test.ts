@@ -117,8 +117,8 @@ async function waitToLeave(): Promise<string> {
   }
   return inFront();
 }
-const browsers = () => [...shell('cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/').matchAll(/^\s*([\w.]+)\//gm)].map((match) => match[1]!).filter((name) => !name.includes('amisafe'));
-/** Our own apps open web links too, and don't count. Android's log shows only the site of the address that was opened. */
+const browsers = () => [...shell('cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/').matchAll(/^\s*([\w.]+)\//gm)].map((match) => match[1]!).filter((name) => !name.includes('amisafe') && !name.includes('setupwizard'));
+/** Our own apps open web links too, and so does Android's setup assistant after a start of the phone. They don't count. Android's log shows only the site of the address that was opened. */
 async function assertBrowserOpens(site: string): Promise<void> {
   const names = browsers();
   let front = await waitToLeave();
@@ -127,17 +127,13 @@ async function assertBrowserOpens(site: string): Promise<void> {
     await sleep(300);
     front = inFront();
   }
-  const assistant = /START.*setupwizard/.test(shell('logcat -d -s ActivityManager:I ActivityTaskManager:I')) ? "; the link went to Android's setup assistant (see BACKLOG.md), which leaves after that: run the tests again" : '';
-  assert.ok(names.includes(front), `${front} is not a browser${assistant}`);
+  assert.ok(names.includes(front), `${front} is not a browser`);
   const opened = shell('logcat -d -s ActivityManager:I ActivityTaskManager:I').split('\n').filter((line) => line.includes('START') && line.includes(`pkg=${front}`));
   assert.ok(opened.some((line) => line.includes(`dat=https://${site}/`)), `the browser was sent elsewhere: ${opened.join('\n') || 'nothing in the log'}`);
 }
 
-before(async () => {
+before(() => {
   assert.match(shell(`pm path ${PACKAGE}`), /package:/, 'install the debug build first');
-  // Some seconds after a start, Android's setup assistant poses as the default browser for a while.
-  const isSettling = () => Number.parseFloat(shell('cat /proc/uptime')) < 90 || browsers().some((name) => name.includes('setupwizard'));
-  for (let attempt = 0; attempt < 120 && isSettling(); attempt++) await sleep(1000);
 });
 after(async () => {
   view?.close();
