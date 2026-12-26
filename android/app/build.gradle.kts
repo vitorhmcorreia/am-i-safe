@@ -6,8 +6,9 @@ plugins {
 }
 
 // One version for the website, the extension and the app: the one in package.json.
+// Read through `providers`, so that Gradle's configuration cache notices a new version; a plain file read kept the old one.
 @Suppress("UNCHECKED_CAST")
-val packageJson = JsonSlurper().parse(rootDir.resolve("../package.json")) as Map<String, Any>
+val packageJson = JsonSlurper().parseText(providers.fileContents(rootProject.layout.projectDirectory.file("../package.json")).asText.get()) as Map<String, Any>
 val appVersion = packageJson["version"] as String
 val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 

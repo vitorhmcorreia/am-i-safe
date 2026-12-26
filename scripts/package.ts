@@ -20,7 +20,12 @@ for (const browser of ['chrome', 'firefox']) {
   execFileSync('zip', ['-X', '-q', '-9', join(out, `am-i-safe-${browser}.zip`), ...files], { cwd: folder, env: { ...process.env, TZ: 'UTC' } });
 }
 const apk = join(root, 'android/app/build/outputs/apk/release/app-release.apk');
-if (existsSync(apk)) copyFileSync(apk, join(out, `am-i-safe-android.apk`));
+if (existsSync(apk)) {
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
+  const built = JSON.parse(readFileSync(join(apk, '../output-metadata.json'), 'utf8')) as { elements: { versionName: string }[] };
+  if (built.elements[0]?.versionName !== version) throw new Error(`The APK is version ${built.elements[0]?.versionName}, not ${version}: run ./gradlew assembleRelease in android/ again.`);
+  copyFileSync(apk, join(out, 'am-i-safe-android.apk'));
+}
 else console.log('No signed APK found: run ./gradlew assembleRelease in android/ to include it.');
 
 const sums = readdirSync(out).sort().map((file) => `${createHash('sha256').update(readFileSync(join(out, file))).digest('hex')}  ${file}`);

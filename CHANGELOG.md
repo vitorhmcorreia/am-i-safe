@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (website: 2026-12-26; app and extension: not released yet)
+## 0.1.1 (2026-12-26)
 
 - A link written with capitals (`Cgd-Reativar.Top`) was dropped from a message without a word. Nothing is dropped in silence now.
 - A link inside a link: every one is named, both addresses are to be checked, and the outer site keeps all its scanners unless it is a well-known one.

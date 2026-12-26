@@ -6,7 +6,8 @@ The website is published on every push to `main` whose tests pass. The rest is r
 2. `npm ci && npm test && npm run build && npm run test:e2e && npm run lint:firefox`
 3. `npm run check:scanners`, and look at the pictures.
 4. `cd android && ./gradlew lintRelease assembleRelease`, then `npm run test:device` with the debug build on a phone.
-5. `npm run package` puts everything in `dist/packages/`, with checksums.
+5. `npm run package` puts everything in `dist/packages/`, with checksums. It refuses an app whose version differs from `package.json`.
+   Install that APK over the previous version on a phone and open a link with it.
 6. `gh release create v<version> dist/packages/* --title "<version>" --notes-file <notes>`
 
 ## Signing the Android app
