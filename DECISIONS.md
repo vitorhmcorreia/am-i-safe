@@ -118,3 +118,9 @@ A yellow letter is readable on navy and on black, so it doesn't matter whether i
 Navy everywhere, for one look: it would change the extension and the Android app, which don't have the problem.
 A background with a pattern: in the same test a checked cloth had one of its colours turned black, which made it worse. Only a grid without a main colour was left alone.
 **Cost:** the iPhone icon doesn't match the others. An icon already on a home screen changes only when it is removed and added again.
+
+## D24. A new message takes over the open screen of the Android app: `singleTop` (2026-12-26)
+**Why:** with the default launch mode, Android only brought the app forward when a second message was sent straight to it, and dropped the text. The first report then stood for the new message.
+**Consequences:** the screen now outlives a message, so what belonged to the previous one is cleared by hand: the question about which browser to use, and what the app knew about being the default browser.
+Back leads to the earlier report. A message without text shows "Paste a link first", never the old report.
+**Considered:** `singleTask`, which should also cover another screen lying on top of ours, such as Android's "default browser" question (not tried). It changes how the app sits among the screens of the app that called it, which is a lot for a rare case.

@@ -70,7 +70,7 @@ class MainActivity : Activity() {
     /** Everything after `#` stays inside the page, exactly as on the website. */
     private fun show(text: String?, html: String? = null) {
         val offer = if (browsers.canBecomeDefault() && !browsers.isDefault()) "1" else "0"
-        val link = if (text.isNullOrBlank()) "" else "#link=" + Uri.encode(text.take(MAX_TEXT)) + formatting(html) + if (text.length > MAX_TEXT) "&cut=1" else ""
+        val link = if (text == null) "" else "#link=" + Uri.encode(text.take(MAX_TEXT)) + formatting(html) + if (text.length > MAX_TEXT) "&cut=1" else ""
         page?.loadUrl("$PAGE?offer=$offer$link")
     }
 
@@ -93,7 +93,11 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        linkFrom(intent)?.let { show(it, intent.htmlText()) }
+        if (intent.action == null || intent.action == Intent.ACTION_MAIN) return // The app's icon: keep what is on screen.
+        setIntent(intent)
+        browsers.stopAsking() // The question was about the previous link.
+        wasDefault = browsers.isDefault() // Otherwise onResume could replace this message with the start page.
+        show(linkFrom(intent) ?: "", intent.htmlText()) // Without the "", the page would reload with the old report.
     }
 
     override fun onResume() {

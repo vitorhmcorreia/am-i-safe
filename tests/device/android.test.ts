@@ -91,8 +91,13 @@ async function page(ready: string): Promise<View> {
 const start = (args: string) => {
   shell('logcat -c');
   shell(`am force-stop ${PACKAGE}`);
-  shell(`am start -W ${args}`);
+  startAgain(args);
 };
+/** As another app would, while this one may still be showing the last message. */
+const startAgain = (args: string) => shell(`am start -W ${args}`);
+const share = (text: string) => `-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '${text}' -n ${ACTIVITY}.MainActivity`;
+const tap = (link: string) => `-a android.intent.action.VIEW -d '${link}' -n ${ACTIVITY}.OpenLink`;
+const shows = (site: string) => `[...document.querySelectorAll('.address')].some((node) => node.innerText === '${site}')`;
 const inFront = () => shell('dumpsys activity activities').match(/(?:ResumedActivity|mFocusedActivity)[^\n]*? ([\w.]+)\//)?.[1] ?? '';
 /** With two browsers and no default, the app asks once which one to use. Answers with the first. */
 function answerWhichBrowser(): void {
@@ -156,6 +161,44 @@ test('a shared message with formatting shows where its link really goes', async 
   const view = await page('.plate');
   assert.match(await view.text('.address'), /^example\.com$/);
   assert.ok(await view.run<boolean>(`Boolean(document.querySelector('[data-fact=text-mismatch]'))`));
+});
+
+test('a second message replaces the one on screen', async () => {
+  start(share('First https://example.com/pay'));
+  const view = await page('.plate');
+  startAgain(share('Second https://example.org/pay'));
+  await view.until(shows('example.org'));
+  startAgain(tap('https://example.net/'));
+  await view.until(shows('example.net'));
+  startAgain(share('Second https://example.org/pay'));
+  await view.until(shows('example.org'));
+});
+
+test('a second message without text leaves no old report behind', async () => {
+  start(share('First https://example.com/pay'));
+  const view = await page('.plate');
+  startAgain(`-a android.intent.action.SEND -t text/plain -n ${ACTIVITY}.MainActivity`);
+  await view.until(`!document.querySelector('.plate') && document.querySelector('#link')`);
+});
+
+test('coming back through the icon keeps the report', async () => {
+  start(share('First https://example.com/pay'));
+  const view = await page('.plate');
+  shell('input keyevent KEYCODE_HOME');
+  startAgain(`-a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${ACTIVITY}.MainActivity`);
+  await sleep(1000);
+  assert.ok(await view.run<boolean>(shows('example.com')));
+});
+
+test('"Open in browser" also closes the check of a message that came second', async () => {
+  start(`-n ${ACTIVITY}.MainActivity`);
+  const view = await page('#link');
+  startAgain(share('Second https://example.com/pay'));
+  await view.until(shows('example.com'));
+  await view.click('[data-open]');
+  await assertBrowserOpens('example.com');
+  // A screen that is closing stays in this list for a while, marked with an "f" after its task number.
+  assert.doesNotMatch(shell('dumpsys activity activities'), new RegExp(`Hist .*${PACKAGE}/\\S+ t\\d+\\}`));
 });
 
 test('a link glued to an emoji is found by the web view of this phone too', async () => {

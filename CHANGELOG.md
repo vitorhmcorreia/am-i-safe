@@ -1,7 +1,8 @@
 # Changelog
 
-## Not in a release yet
+## 0.1.4 (2026-12-26)
 
+- Android: a second message sent to the app while a report was open could leave the first report on screen, as if it were about the new message. Seen when a message is sent straight to the app; Android's own share menu avoids it.
 - Website: the icon for an iPhone's home screen has a new file name, ~~because an iPhone went on showing the old one after it was removed and added again~~. *Corrected 2026-12-26: it was the new icon. With icons set to Dark, iOS replaces the yellow background with black, which leaves a navy letter on black.*
 - Website: the icon for an iPhone's home screen is now a yellow letter on navy, which stays readable when the iPhone's icons are set to Dark. Remove the old icon and add it again to get it.
 

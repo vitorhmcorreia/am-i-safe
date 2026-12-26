@@ -69,6 +69,7 @@ What is on screen is kept in the tab's history *state*, so Back and reload work.
 ## The Android app
 
 - One activity, no libraries, no permissions. It answers *Share*, *selected text*, and *open link*.
+- A message that arrives while a report is open replaces it (`singleTop` and `onNewIntent`); Back returns to the earlier report. Coming back through the app's icon keeps what is on screen.
 - The report is the same page as the website, packed in the app and shown in a web view. The web view asks for
   `https://am-i-safe.invalid/…`, and the app answers from its own files. Any other request gets an empty 404.
 - There is no script bridge. The page asks for things through links (`amisafe://paste`, `amisafe://open?link=…`, `amisafe://default-browser`) that the app catches.

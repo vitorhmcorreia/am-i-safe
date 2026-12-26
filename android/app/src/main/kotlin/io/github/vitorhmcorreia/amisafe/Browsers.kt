@@ -22,6 +22,7 @@ import android.widget.Toast
 class Browsers(private val activity: Activity) {
     private val packages: PackageManager = activity.packageManager
     private val memory = activity.getSharedPreferences("browser", Context.MODE_PRIVATE)
+    private var question: AlertDialog? = null
 
     fun open(link: Uri, afterwards: () -> Unit = {}) {
         val installed = installed()
@@ -51,7 +52,7 @@ class Browsers(private val activity: Activity) {
 
     private fun choose(installed: List<ResolveInfo>, then: (String) -> Unit) {
         val labels = installed.map { it.loadLabel(packages) }.toTypedArray()
-        AlertDialog.Builder(activity)
+        question = AlertDialog.Builder(activity)
             .setTitle(R.string.choose_browser)
             .setItems(labels) { _, index ->
                 val browser = installed[index].activityInfo.packageName
@@ -59,6 +60,11 @@ class Browsers(private val activity: Activity) {
                 then(browser)
             }
             .show()
+    }
+
+    fun stopAsking() {
+        question?.dismiss()
+        question = null
     }
 
     private fun installed(): List<ResolveInfo> {

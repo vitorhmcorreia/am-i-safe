@@ -37,6 +37,7 @@ Ideas, roughly in order of value. Nothing here is promised.
 - Check the scanner addresses automatically once a month and open an issue when one changes. Anti-robot pages make this unreliable from a data centre.
 
 ## Android
+- A message sent straight to the app, not through the share menu, while Android's "default browser" screen is open on top of it: that screen comes forward and the message is lost (see D24).
 - "Open with": let a link go to its own app (maps, video) as well as to the browser.
 - Test on an emulator in CI.
 - Ignore touches while another app draws over this one. Android 12 and later already do; on older versions it would also block people who use a screen dimmer.
