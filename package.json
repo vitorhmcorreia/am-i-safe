@@ -1,6 +1,6 @@
 {
   "name": "am-i-safe",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "description": "See a link's real address, then ask reputable scanners about it. You decide.",
   "license": "MIT",
