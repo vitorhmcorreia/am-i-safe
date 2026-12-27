@@ -5,6 +5,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { connect, type Socket } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
@@ -69,10 +70,17 @@ before(async () => {
   await command('WebDriver:NewSession', {});
   await command('Addon:Install', { path: join(DIST, 'extension-firefox'), temporary: true });
 });
-after(() => {
+after(async () => {
   socket?.destroy();
-  firefox?.kill();
-  if (profile) rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  // Firefox still changes its profile while it closes, and rmSync then stops halfway without an error. So wait until it has ended.
+  if (firefox && firefox.exitCode === null && firefox.signalCode === null) {
+    const ended = once(firefox, 'exit');
+    const force = setTimeout(() => firefox.kill('SIGKILL'), 10_000);
+    firefox.kill();
+    await ended;
+    clearTimeout(force);
+  }
+  if (profile) rmSync(profile, { recursive: true, force: true });
 });
 
 test('Firefox: installs with its menu permission and shows the report', { skip: version ? false : 'Firefox is not installed' }, async () => {
