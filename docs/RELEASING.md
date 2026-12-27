@@ -21,7 +21,7 @@ that folder somewhere safe and never in this repository.
 
 ## Stores
 
-The packages are ready: `gh release download v<version>` fetches the published files (`npm run build` empties `dist/`, `dist/packages/` included). Submitting needs the owner's accounts. Text and answers: [STORE-LISTING.md](STORE-LISTING.md).
+The packages are ready: `gh release download v<version> -D <a folder outside this repository>` fetches the published files (`npm run build` empties `dist/`, `dist/packages/` included). Submitting needs the owner's accounts. Text and answers: [STORE-LISTING.md](STORE-LISTING.md).
 
 | Store | Upload | Notes |
 |---|---|---|

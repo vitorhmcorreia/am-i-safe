@@ -30,6 +30,7 @@ const waiting = new Map<number, (reply: [number, number, { message?: string } | 
 let last = 0;
 
 function command<T = any>(name: string, params: object = {}): Promise<T> {
+  if (socket.destroyed) return Promise.reject(new Error(`${name}: Firefox has closed`));
   const id = ++last;
   const body = JSON.stringify([0, id, name, params]);
   return new Promise((resolve, reject) => {
@@ -66,6 +67,10 @@ before(async () => {
       buffer = buffer.subarray(colon + 1 + length);
       if (Array.isArray(message)) waiting.get(message[1])?.(message as never);
     }
+  });
+  // If Firefox dies, fail what still waits for an answer: the test would hang, and never reach the cleanup below.
+  socket.on('close', () => {
+    for (const answer of waiting.values()) answer([1, 0, { message: 'Firefox has closed' }, null]);
   });
   await command('WebDriver:NewSession', {});
   await command('Addon:Install', { path: join(DIST, 'extension-firefox'), temporary: true });
