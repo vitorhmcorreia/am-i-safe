@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.6 (not released yet)
+## 0.1.6 (2026-12-27)
 
 - The website's tagline and the extension's summary say "see a link's real address" instead of "see where a link really goes": a shortened link's destination can't be shown.
 - Android: nothing changes but the version number. The app doesn't show the tagline.
