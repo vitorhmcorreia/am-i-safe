@@ -33,8 +33,9 @@ an unusual one could be missed, so don't share a link that holds your password.
 addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). The link
 you check is never part of the address GitHub sees.
 
-**Google Search Console.** Google shows us how often the website appears in its search results, how many people press it there,
-and what they searched for, as totals and never as persons. These are Google's own figures about its search page. For this the website
-holds a line of text that proves whose it is; it runs nothing and sends nothing.
+**Google Search Console.** Google shows us how often the website appears in its search results, how often it is pressed there,
+what was searched for, and from which countries and kinds of device. If the website gets enough visitors, it also shows how fast the
+pages load, [measured by Chrome](https://support.google.com/webmasters/answer/9205520) for its users and made anonymous. We see totals, never persons.
+Google gathers these figures whether or not we look at them. To see them, the website holds a line of text that proves whose it is; it runs nothing and sends nothing.
 
 Questions: [open an issue](https://github.com/vitorhmcorreia/am-i-safe/issues).

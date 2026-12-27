@@ -136,6 +136,6 @@ The assistant can't be started from the home screen; Chrome, Edge and Samsung In
 
 ## D26. No visitor counter; Google Search Console instead (2026-12-27)
 The owner wants to know whether the website is used. The page gets a verification tag for Search Console, and nothing that counts.
-**Why:** a counter needs a request on each visit, which goes against D4 and "We collect nothing". Search Console shows what Google already knows about its own searches; the tag runs nothing.
+**Why:** a counter needs a request on each visit, which goes against D4 and "We collect nothing". Search Console shows what Google already knows about its own searches; the tag runs nothing. *Corrected 2026-12-27: not only searches. With enough visitors it also shows anonymous loading times that Chrome measures on the site. Google gathers those with or without Search Console, and the privacy page now names them.*
 **Cost:** visits from a shared link, a bookmark or the home screen icon stay unseen. GitHub Pages gives no visitor statistics either.
 **Considered:** a counter on the page, such as GoatCounter; hosting that counts requests, such as Cloudflare with a domain of our own (no script, but one more company between the site and its visitors, and a domain to pay for).
