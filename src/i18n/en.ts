@@ -143,7 +143,7 @@ export const en = {
   'web.how.2.title': 'We point at what’s odd',
   'web.how.2.text': 'Letters from other alphabets, borrowed names, hidden destinations. Scanners often miss these.',
   'web.how.3.title': 'You ask the scanners and decide',
-  'web.how.3.text': 'One tap opens a trusted scanner with your link already filled in.',
+  'web.how.3.text': 'One tap opens a trusted scanner with your link, or just its site name, already filled in.',
   'web.get.title': 'Check links where you find them',
   'web.get.extension.title': 'Browser extension',
   'web.get.extension.text': 'Right-click any link and choose “Check this link”. For Chrome, Edge, Brave and Firefox.',

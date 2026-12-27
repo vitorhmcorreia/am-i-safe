@@ -145,7 +145,7 @@ export const pt: Messages = {
   'web.how.2.title': 'Apontamos o que é estranho',
   'web.how.2.text': 'Letras de outros alfabetos, nomes emprestados, destinos escondidos. Muitos serviços não detetam isto.',
   'web.how.3.title': 'Consulte os serviços e decida',
-  'web.how.3.text': 'Um toque abre um serviço de confiança com o link já preenchido.',
+  'web.how.3.text': 'Um toque abre um serviço de confiança com o link, ou só o nome do site, já preenchido.',
   'web.get.title': 'Verifique os links onde os encontra',
   'web.get.extension.title': 'Extensão para o navegador',
   'web.get.extension.text': 'Clique com o botão direito num link e escolha “Verificar este link”. Para Chrome, Edge, Brave e Firefox.',
