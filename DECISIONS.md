@@ -133,3 +133,9 @@ The assistant can't be started from the home screen; Chrome, Edge and Samsung In
 **Considered:** leaving it out by package name, but other makers have assistants of their own. The category Android has for browsers (`APP_BROWSER`): the same three declare it, but Microsoft Bing, which opens web links too, doesn't, and would be left out. *Corrected 2026-12-26: the first version of this entry said it also needs one more line in the manifest. It shouldn't: Android hides whole apps, not single abilities, and these are visible already.*
 **Cost:** a browser without an icon is not used. If it is the only one, the app says that it found no browser.
 **Not solved:** while the assistant is active, Android names it as the default, so the app can't see the real one. It uses the browser remembered from before, or the only one there is, or asks.
+
+## D26. No visitor counter; Google Search Console instead (2026-12-27)
+The owner wants to know whether the website is used. The page gets a verification tag for Search Console, and nothing that counts.
+**Why:** a counter needs a request on each visit, which goes against D4 and "We collect nothing". Search Console shows what Google already knows about its own searches; the tag runs nothing.
+**Cost:** visits from a shared link, a bookmark or the home screen icon stay unseen. GitHub Pages gives no visitor statistics either.
+**Considered:** a counter on the page, such as GoatCounter; hosting that counts requests, such as Cloudflare with a domain of our own (no script, but one more company between the site and its visitors, and a domain to pay for).

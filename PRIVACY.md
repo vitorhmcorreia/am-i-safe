@@ -1,6 +1,6 @@
 # Privacy
 
-Applies to the website, the browser extension and the Android app. Last changed: 2026-12-26.
+Applies to the website, the browser extension and the Android app. Last changed: 2026-12-27.
 
 **We collect nothing.** The project has no server. There are no accounts, cookies, statistics, adverts or crash reports.
 
@@ -32,5 +32,9 @@ an unusual one could be missed, so don't share a link that holds your password.
 **Hosting.** The website is served by GitHub Pages, and GitHub [may log visitors' IP
 addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). The link
 you check is never part of the address GitHub sees.
+
+**Google Search Console.** Google shows us how often the website appears in its search results, how many people press it there,
+and what they searched for, as totals and never as persons. These are Google's own figures about its search page. For this the website
+holds a line of text that proves whose it is; it runs nothing and sends nothing.
 
 Questions: [open an issue](https://github.com/vitorhmcorreia/am-i-safe/issues).
