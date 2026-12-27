@@ -2,10 +2,10 @@
  * Redraws the images that are kept in the repository: icons, the link preview and the screenshots.
  * Run it after changing the icon or the look:  npm run build && npm run images
  */
-import { chromium } from 'playwright';
+import { chromium, type Page } from 'playwright';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { serve } from '../tests/e2e/helpers.ts';
+import { launchWithExtension, serve } from '../tests/e2e/helpers.ts';
 
 const root = join(import.meta.dirname, '..');
 const svg = await readFile(join(root, 'src/web/icon.svg'), 'utf8');
@@ -67,14 +67,44 @@ async function screenshot(file: string, width: number, height: number, link = ''
   await page.screenshot({ path: join(root, 'docs/images', file) });
   await context.close();
 }
-// 1280 × 800 is what both extension stores ask for.
 await Promise.all([
-  screenshot('home.png', 1280, 800),
   screenshot('report-lookalike.png', 1280, 800, FAKE),
-  screenshot('report-borrowed-name.png', 1280, 800, 'https://amazon.com.account-verify.example/login'),
   screenshot('phone-report.png', 390, 780, FAKE, true),
   screenshot('phone-message.png', 390, 780, 'Your account at www.cgd.pt is suspended. Pay 2.99 EUR at https://cgd-pt.account-check.example/pay?id=3', true),
 ]);
 await browser.close();
 server.close();
+
+// For the stores: the extension's own pages, not the website's. 1280 × 800 is a size that Chrome, Firefox and Edge all take.
+{
+  const { context, id, close } = await launchWithExtension({ viewport: { width: 1280, height: 800 }, locale: 'en-US', reducedMotion: 'reduce' });
+  const save = async (page: Page, file: string) => {
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: join(root, 'docs/images', file) });
+    await page.close();
+  };
+  /** Opens the report the way a right-click does. Playwright can't press items in the browser's own menu. */
+  const report = async (link: string, file: string) => {
+    const opened = context.waitForEvent('page');
+    await context.serviceWorkers()[0]!.evaluate((linkUrl) => {
+      (chrome.contextMenus.onClicked as unknown as { dispatch: (info: object) => void }).dispatch({ menuItemId: 'link', linkUrl });
+    }, link);
+    const page = await opened;
+    await page.waitForSelector('.plate');
+    await save(page, file);
+  };
+  // One after the other: each waits for the next page to open.
+  await report(FAKE, 'extension-lookalike.png');
+  await report('https://amazon.com.account-verify.example/login', 'extension-borrowed-name.png');
+
+  // The window under the extension's button is small, so it is shown enlarged on a plain background.
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${id}/popup.html`);
+  await popup.evaluate(() => {
+    document.documentElement.style.cssText = 'height:100%;display:grid;place-items:center;background:#17233b';
+    document.body.style.cssText = 'zoom:2;min-height:0;border-radius:10px';
+  });
+  await save(popup, 'extension-popup.png');
+  await close();
+}
 console.log('Images redrawn');

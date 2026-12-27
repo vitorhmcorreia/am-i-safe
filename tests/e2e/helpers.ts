@@ -1,4 +1,4 @@
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from 'playwright';
 import { createServer, type Server } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -42,10 +42,10 @@ export function watch(page: Page, own: string): { outside: string[]; errors: str
   return seen;
 }
 
-export async function launchWithExtension(): Promise<{ context: BrowserContext; id: string; close: () => Promise<void>; historyMentions: (text: string) => Promise<string[]> }> {
+export async function launchWithExtension(look: BrowserContextOptions = {}): Promise<{ context: BrowserContext; id: string; close: () => Promise<void>; historyMentions: (text: string) => Promise<string[]> }> {
   const profile = mkdtempSync(join(tmpdir(), 'amisafe-'));
   const folder = join(DIST, 'extension-chrome');
-  const context = await chromium.launchPersistentContext(profile, { channel: 'chromium', args: [`--disable-extensions-except=${folder}`, `--load-extension=${folder}`] });
+  const context = await chromium.launchPersistentContext(profile, { ...look, channel: 'chromium', args: [`--disable-extensions-except=${folder}`, `--load-extension=${folder}`] });
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
   return {
     context,

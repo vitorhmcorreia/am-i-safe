@@ -1,11 +1,13 @@
 # Store listing
 
-Ready to paste into the Chrome, Firefox and Edge stores. Screenshots (1280 × 800): `docs/images/report-lookalike.png`,
-`report-borrowed-name.png`, `home.png`. Icon: `src/icons/icon-128.png`.
+Ready to paste into the Chrome, Firefox and Edge stores. Screenshots of the extension itself (1280 × 800, in `docs/images/`):
+`extension-lookalike.png`, `extension-borrowed-name.png`, `extension-popup.png`. `npm run build && npm run images` redraws them. Icon: `src/icons/icon-128.png`.
 
-**Name:** Am I Safe? Link checker · **Category:** Privacy & Security (Tools) · **Languages:** English, Portuguese
+**Category:** Privacy & Security (if a store has no such category, the closest one) · **Languages:** English, Portuguese
 
 ## English
+
+**Name:** Am I Safe? Link checker
 
 **Summary:** Right-click a link to see its real address, then ask VirusTotal and other scanners about it. You decide.
 
@@ -24,6 +26,8 @@ Ready to paste into the Chrome, Firefox and Edge stores. Screenshots (1280 × 80
 > Free and open source: github.com/vitorhmcorreia/am-i-safe. Not affiliated with the scanners or companies named.
 
 ## Português
+
+**Nome:** Am I Safe? Verificador de links
 
 **Resumo:** Clique num link com o botão direito, veja o endereço verdadeiro e consulte o VirusTotal e outros serviços. A decisão é sua.
 
