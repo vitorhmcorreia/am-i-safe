@@ -25,7 +25,7 @@ an unusual one could be missed, so don't share a link that holds your password.
 
 **Permissions**
 
-- *Extension*: "context menus", for the right-click item, and "active tab", which reveals the current page's address only when
+- *Extension*: "context menus", for the right-click items, and "active tab", which reveals the current page's address only when
   you open the extension's window. It can't read the pages you visit.
 - *Android app*: none. Without the internet permission it can't send anything; only your browser can.
 

@@ -97,10 +97,12 @@ server.close();
   await report(FAKE, 'extension-lookalike.png');
   await report('https://amazon.com.account-verify.example/login', 'extension-borrowed-name.png');
 
-  // The window under the extension's button is small, so it is shown enlarged on a plain background.
+  // The window under the extension's button is small, so it is shown enlarged on a plain background. Opened as a tab it
+  // finds no web page to offer, so the button that people see on any website is shown by hand.
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${id}/popup.html`);
   await popup.evaluate(() => {
+    document.getElementById('page')!.hidden = false;
     document.documentElement.style.cssText = 'height:100%;display:grid;place-items:center;background:#17233b';
     document.body.style.cssText = 'zoom:2;min-height:0;border-radius:10px';
   });

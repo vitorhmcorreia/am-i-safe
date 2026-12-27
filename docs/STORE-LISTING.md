@@ -4,6 +4,7 @@ Ready to paste into the Chrome, Firefox and Edge stores. Screenshots of the exte
 `extension-lookalike.png`, `extension-borrowed-name.png`, `extension-popup.png`. `npm run build && npm run images` redraws them. Icon: `src/icons/icon-128.png`.
 
 **Category:** Privacy & Security (if a store has no such category, the closest one) · **Languages:** English, Portuguese
+(the package has `pt_PT` and `pt_BR`; if a store asks for each, the same Portuguese text serves both)
 
 ## English
 
@@ -17,7 +18,7 @@ Ready to paste into the Chrome, Firefox and Edge stores. Screenshots of the exte
 >
 > • the real address, with odd letters highlighted
 > • what stands out, in plain words: borrowed names, decoys, hidden destinations, shortened links
-> • buttons for VirusTotal, Google Safe Browsing, Norton Safe Web, urlscan.io and others, with the link already filled in
+> • buttons for VirusTotal, Google Safe Browsing, Norton Safe Web, urlscan.io and others, with the link or just its site name already filled in
 >
 > It never tells you a site is "safe". It shows facts and where to ask. The decision is yours.
 >
@@ -37,7 +38,7 @@ Ready to paste into the Chrome, Firefox and Edge stores. Screenshots of the exte
 >
 > • o endereço verdadeiro, com as letras estranhas assinaladas
 > • o que chama a atenção, em palavras simples: nomes emprestados, engodos, destinos escondidos, links encurtados
-> • botões para o VirusTotal, Google Safe Browsing, Norton Safe Web, urlscan.io e outros, com o link já preenchido
+> • botões para o VirusTotal, Google Safe Browsing, Norton Safe Web, urlscan.io e outros, com o link ou só o nome do site já preenchido
 >
 > Nunca diz que um site é "seguro". Mostra factos e onde perguntar. A decisão é sua.
 >
@@ -48,7 +49,7 @@ Ready to paste into the Chrome, Firefox and Edge stores. Screenshots of the exte
 ## Answers for the review forms
 
 - **Single purpose:** checking a link the user chooses before opening it.
-- **contextMenus:** adds "Check this link" to the right-click menu.
+- **contextMenus:** adds two items to the right-click menu: "Check this link" on a link, and "Check the selected link" on selected text.
 - **activeTab:** offers the current page's address when the user opens the extension's window. Nothing is read from the page.
 - **Remote code:** none. **Host permissions:** none. **Data collected:** none.
 - **Privacy policy:** https://github.com/vitorhmcorreia/am-i-safe/blob/main/PRIVACY.md
