@@ -26,6 +26,6 @@ The packages are ready; submitting needs the owner's accounts. Text and answers:
 | Store | Upload | Notes |
 |---|---|---|
 | [Chrome Web Store](https://chrome.google.com/webstore/devconsole) | `am-i-safe-chrome.zip` | One-time developer fee. Also serves Brave, and Edge users can install from it |
-| [Firefox Add-ons](https://addons.mozilla.org/developers/) | `am-i-safe-firefox.zip` | Free. The code is minified, so upload the source too: `git archive -o source.zip HEAD`, built with `npm ci && npm run build` on Node 24 |
+| [Firefox Add-ons](https://addons.mozilla.org/developers/) | `am-i-safe-firefox.zip` | Free. The code is minified, so upload the source too: `git archive -o source.zip v<version>` (the tag of the uploaded release), built with `npm ci && npm run build` on Node 24 |
 | [Edge Add-ons](https://partner.microsoft.com/dashboard/microsoftedge/) | The Chrome file | Free |
 | Google Play, F-Droid | | See the [backlog](../BACKLOG.md) |

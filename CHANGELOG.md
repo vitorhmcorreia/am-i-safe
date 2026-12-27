@@ -4,6 +4,7 @@
 
 - The website's tagline and the extension's summary say "see a link's real address" instead of "see where a link really goes": a shortened link's destination can't be shown.
 - Android: nothing changes but the version number. The app doesn't show the tagline.
+- *Added after the release, 2026-12-27:* Website: a tag proves to Google Search Console whose site it is, and the privacy page says what Google shows us. The tag sends nothing.
 
 ## 0.1.5 (2026-12-26)
 
